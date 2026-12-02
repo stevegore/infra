@@ -15,7 +15,7 @@ vault:
     # Pin the tag too so we don't drift on each chart reload.
     image:
       repository: "docker.io/hashicorp/vault"
-      tag: "2.2.1"
+      tag: "2.2.2"
 
     # The chart defaults to OnDelete, which only changes the pod template: a
     # merged tag bump sat undeployed until vault-0 happened to restart (2.2.1
