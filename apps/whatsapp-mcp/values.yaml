@@ -10,7 +10,7 @@ replicaCount: 1
 image:
   repository: syd.ocir.io/sdajdczqv0qo/whatsapp-mcp
   # Bumped by the whatsapp-mcp repo's build-deploy workflow.
-  tag: "515f12d380ee4a43a18589ec6264fcb6c0dd7a0e"
+  tag: "d27bd0ad51f92ede011c408a8e8f804fc700a7cd"
   pullPolicy: IfNotPresent
 
 # OCIR pull secret — manual bootstrap once after the namespace first syncs
@@ -61,9 +61,11 @@ config:
   MEDIA_DOWNLOAD_KINDS: image,document
   MEDIA_MAX_MB: "50"
   # Ask phones to re-upload media that has expired from WhatsApp's CDN, for
-  # messages up to this old (0 = never). Off: each retry wakes the phone and
-  # shows a "syncing" notification, which got spammy during the history backfill.
-  MEDIA_RETRY_DAYS: "0"
+  # messages up to this old (0 = never). Each retry wakes the phone and shows a
+  # "syncing" notification, so retries only run in MEDIA_RETRY_HOURS (local time);
+  # media that expires during the day is re-queued when the window opens.
+  MEDIA_RETRY_DAYS: "90"
+  MEDIA_RETRY_HOURS: "1-6"
   # Claude vision descriptions run only when ANTHROPIC_API_KEY is present in Vault.
   VISION_MODEL: claude-haiku-5-5
 
