@@ -64,7 +64,7 @@ config:
   # messages up to this old (0 = never). Each retry wakes the phone and shows a
   # "syncing" notification, so retries only run in MEDIA_RETRY_HOURS (local time);
   # media that expires during the day is re-queued when the window opens.
-  MEDIA_RETRY_DAYS: "90"
+  MEDIA_RETRY_DAYS: "3650"  # all of history (oldest archived message is 2022)
   MEDIA_RETRY_HOURS: "1-6"
   # Claude vision descriptions run only when ANTHROPIC_API_KEY is present in Vault.
   VISION_MODEL: claude-haiku-5-5
