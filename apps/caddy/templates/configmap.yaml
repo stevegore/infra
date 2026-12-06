@@ -280,6 +280,16 @@ data:
       respond 404
     }
 
+    # WhatsApp archive MCP — same secret-path gate as garmin (kv/caddy/config →
+    # whatsapp_mcp_path_secret). Connector URL: https://whatsapp.stevegore.au/<secret>/mcp
+    # Pairing QR during first setup: https://whatsapp.stevegore.au/<secret>/pair
+    whatsapp.stevegore.au {
+      handle_path /{$WHATSAPP_MCP_PATH_SECRET}/* {
+        reverse_proxy whatsapp-mcp.whatsapp-mcp.svc.cluster.local:8080
+      }
+      respond 404
+    }
+
     stats.stevegore.au {
       reverse_proxy pico:8001
       import defaults

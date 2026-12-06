@@ -110,3 +110,6 @@ consumers:
     passwordSecret: authentik-pg-credentials
     # Vault kv path (under mount `kv`) holding basic-auth keys username/password.
     vaultPath: authentik/config
+  - name: whatsapp-mcp
+    passwordSecret: whatsapp-mcp-pg-credentials
+    vaultPath: whatsapp-mcp/config

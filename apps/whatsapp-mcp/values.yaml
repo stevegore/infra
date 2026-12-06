@@ -1,0 +1,79 @@
+# Must stay at 1, with a Recreate rollout and no PodDisruptionBudget.
+#
+# A WhatsApp linked-device session allows one live connection: a second pod
+# with the same keys gets "stream replaced" and the two fight. Recreate makes
+# sure the old pod has disconnected before the new one connects. No PDB:
+# minAvailable 1 on one replica blocks node drains, and a short gap costs
+# nothing. Messages sent while it's down are delivered on reconnect.
+replicaCount: 1
+
+image:
+  repository: syd.ocir.io/sdajdczqv0qo/whatsapp-mcp
+  # Bumped by the whatsapp-mcp repo's build-deploy workflow.
+  tag: "515f12d380ee4a43a18589ec6264fcb6c0dd7a0e"
+  pullPolicy: IfNotPresent
+
+# OCIR pull secret — manual bootstrap once after the namespace first syncs
+# (same pattern as gym-booker / garmin-mcp):
+#   kubectl -n whatsapp-mcp create secret docker-registry ocir-creds \
+#     --docker-server=syd.ocir.io \
+#     --docker-username="$(vault kv get -field=username kv/oci/ocir)" \
+#     --docker-password="$(vault kv get -field=auth_token kv/oci/ocir)"
+imagePullSecrets:
+  - name: ocir-creds
+
+# The initial history sync after pairing arrives in large protobuf chunks, and
+# tesseract runs alongside; give it headroom above steady state (~60–100Mi).
+resources:
+  requests:
+    memory: 192Mi
+    cpu: 50m
+  limits:
+    memory: 1Gi
+    cpu: "1"
+
+service:
+  type: ClusterIP
+  port: 8080
+
+# Downloaded images/documents (for OCR and for get_media). Messages, edit
+# history and extracted text live in Postgres; this is only the files.
+# oci-fss bills actual usage under the separate FSS free allotment (see
+# garmin-mcp/values.yaml); the pod runs as root, so the FSS non-root gotcha
+# doesn't apply. Media only, never the database — SQLite/WAL on NFS is not safe,
+# which is why the archive is in pg-shared.
+persistence:
+  size: 20Gi
+  storageClass: oci-fss
+
+# Postgres: pg-shared (CloudNativePG). The role + database "whatsapp-mcp" are
+# provisioned by apps/databases (consumers entry) from the same Vault path.
+database:
+  host: pg-shared-rw.databases.svc.cluster.local
+  name: whatsapp-mcp
+  sslmode: require
+
+config:
+  TZ_DISPLAY: Australia/Sydney
+  DEVICE_NAME: WhatsApp Archive
+  # image,document by default; add video,voice_note,audio to keep those too
+  # (they're stored but not searchable beyond their captions).
+  MEDIA_DOWNLOAD_KINDS: image,document
+  MEDIA_MAX_MB: "50"
+  # Ask phones to re-upload media that has expired from WhatsApp's CDN, for
+  # messages up to this old. Needs the sender's phone to still have the file.
+  MEDIA_RETRY_DAYS: "90"
+  # Claude vision descriptions run only when ANTHROPIC_API_KEY is present in Vault.
+  VISION_MODEL: claude-haiku-5-5
+
+# VSO config — secret at kv/whatsapp-mcp/config with fields:
+#   username / password — pg-shared login (also read by apps/databases to
+#                         create the role; username must be "whatsapp-mcp")
+#   ANTHROPIC_API_KEY   — optional; enables image descriptions
+vault:
+  enabled: true
+  mount: kv
+  path: whatsapp-mcp/config
+  refreshAfter: 1h
+  authRole: vault-secrets-operator
+  secretName: whatsapp-mcp-config
