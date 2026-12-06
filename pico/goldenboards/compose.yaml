@@ -4,7 +4,7 @@ services:
   goldenboards:
     # Built by stevegore/goldenboards CI (private GHCR package). Renovate
     # bumps the digest; Portainer pulls with the ghcr-stevegore credential.
-    image: ghcr.io/stevegore/goldenboards:latest@sha256:a978f619efcee8ec79a6e6841979393a3b27c259e9bc0a867f129a34ce8756f3
+    image: ghcr.io/stevegore/goldenboards:latest@sha256:1ff37b406941c786af9ea4c0b240f1d5bc90aaed1c28f0348f0421aa128e32e5
     environment:
       TZ: Australia/Sydney
     restart: unless-stopped
