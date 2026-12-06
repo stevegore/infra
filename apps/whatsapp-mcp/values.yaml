@@ -61,8 +61,9 @@ config:
   MEDIA_DOWNLOAD_KINDS: image,document
   MEDIA_MAX_MB: "50"
   # Ask phones to re-upload media that has expired from WhatsApp's CDN, for
-  # messages up to this old. Needs the sender's phone to still have the file.
-  MEDIA_RETRY_DAYS: "90"
+  # messages up to this old (0 = never). Off: each retry wakes the phone and
+  # shows a "syncing" notification, which got spammy during the history backfill.
+  MEDIA_RETRY_DAYS: "0"
   # Claude vision descriptions run only when ANTHROPIC_API_KEY is present in Vault.
   VISION_MODEL: claude-haiku-5-5
 
