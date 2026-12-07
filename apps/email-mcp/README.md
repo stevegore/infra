@@ -13,6 +13,7 @@ A web UI connects any number of Google accounts through OAuth. Source and full d
 - **Exposure:** Caddy serves `gmail.stevegore.au`:
   - `/{$EMAIL_MCP_PATH_SECRET}/*` → the app, prefix stripped, prefix passed in
     `X-Forwarded-Prefix`. `/<secret>/` is the account UI; `/<secret>/mcp` is the connector.
+  - `/privacy` → the app (public privacy policy linked from the Google consent screen).
   - `/oauth/callback` → the app (public). This is Google's redirect target. It only
     accepts a single-use state nonce minted by the UI, so the secret is never registered
     with Google.
@@ -26,7 +27,9 @@ A web UI connects any number of Google accounts through OAuth. Source and full d
 
 ## Google OAuth client
 
-Project `steve-nebula` → Google Auth Platform:
+Project `steve-nebula` → Google Auth Platform (set up 2026-12-07; client
+"email-mcp (gmail.stevegore.au)"; home page https://stevegore.au, privacy
+https://gmail.stevegore.au/privacy, authorised domain stevegore.au):
 
 - Gmail API enabled.
 - Audience **External** and **In production**. In *Testing*, refresh tokens die after
