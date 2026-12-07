@@ -6,7 +6,10 @@ A web UI connects any number of Google accounts through OAuth. Source and full d
 [stevegore/email-mcp](https://github.com/stevegore/email-mcp).
 
 - **Image:** `syd.ocir.io/sdajdczqv0qo/email-mcp` (linux/arm64), built by the app repo's
-  `build-deploy.yml`. The tag bump here is manual while `DEPLOY_ENABLED=false` on that repo.
+  `build-deploy.yml`. On a green `main` build, that workflow bumps `image.tag` in
+  `values.yaml` here and waits for the ArgoCD sync (needs the repo secret
+  `INFRA_PUSH_TOKEN` and the repo variable `DEPLOY_ENABLED=true`, as in gym-booker and
+  markets-primer).
 - **Database:** `email-mcp` role + database on pg-shared (`apps/databases` consumer). It
   holds the connected accounts, with Google refresh tokens AES-GCM encrypted under
   `TOKEN_ENCRYPTION_KEY`, plus OAuth state nonces.
@@ -66,6 +69,11 @@ kubectl -n email-mcp create secret docker-registry ocir-creds \
   --docker-password="$(vault kv get -field=auth_token kv/oci/ocir)"
 ```
 
+## Status
+
+Live since 2026-12-07. Three accounts connected; added to claude.ai as a custom connector.
+Every tool family was verified against real Gmail; see the app repo README.
+
 ## Use
 
 ```bash
@@ -77,6 +85,11 @@ Claude → Settings → Connectors → Add custom connector → paste the connec
 authentication.
 
 ## Operations
+
+- Logs: one `msg=mcp` line per MCP request (JSON-RPC method, tool, status, ms, user agent;
+  no arguments): `kubectl -n email-mcp logs deploy/email-mcp | grep msg=mcp`.
+- Monitoring: Uptime Kuma "Email MCP (in-cluster)" checks `/healthz` for `ok`
+  (`scripts/setup_uptime_kuma.py`).
 
 - Health: `kubectl -n email-mcp logs deploy/email-mcp`. The UI shows each account's live
   status. An account whose grant was revoked shows the Google error and a Reconnect button.

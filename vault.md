@@ -343,7 +343,7 @@ spec:
 VSO's controller ClusterRole already grants cluster-wide `patch` on
 deployments/statefulsets/daemonsets, so no extra RBAC is needed.
 
-**Enabled on** (all env-consuming apps): `strava-keeper`, `caddy`, `whatsapp-mcp`,
+**Enabled on** (all env-consuming apps): `strava-keeper`, `caddy`, `whatsapp-mcp`, `email-mcp`,
 `vaultwarden`, `adminer`, `homepage` (targets are their own Deployments via
 `{{ include "<app>.fullname" . }}`), plus the upstream charts `authentik`
 (→ `authentik-server` + `authentik-worker`), `argocd` (→ `argocd-dex-server`),

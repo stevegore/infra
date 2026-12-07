@@ -143,6 +143,9 @@ monitors = [
     # The public URL needs the secret path, so probe the backend directly: a
     # plain GET on /mcp gets 406 (no event-stream Accept) from a live server.
     {"name": "Garmin MCP (in-cluster)", "type": "http",    "kwargs": {"url": "http://garmin-mcp.garmin-mcp.svc.cluster.local:8080/mcp", "accepted_statuscodes_json": '["406"]'},                                  "tags": ["internal"]},
+    # email-mcp (gmail.stevegore.au) is likewise gated by a secret path; /healthz
+    # pings its Postgres too.
+    {"name": "Email MCP (in-cluster)",  "type": "keyword", "kwargs": {"url": "http://email-mcp.email-mcp.svc.cluster.local:8080/healthz", "keyword": "ok"},                                       "tags": ["internal"]},
     {"name": "pg-shared",               "type": "port",    "kwargs": {"hostname": "pg-shared-rw.databases.svc.cluster.local", "port": 5432},                                                                  "tags": ["internal", "infra"]},
 
     # pico-direct services (Tailscale Operator egress)
