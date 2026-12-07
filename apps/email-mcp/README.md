@@ -51,6 +51,12 @@ EOF
 # + email-mcp appended to the vault-secrets-operator role's namespaces and policies
 #   (vault write with the full field set — the role doesn't support PATCH).
 # Force a VSO resync so caddy-config has email_mcp_path_secret before Caddy rolls.
+# pg-shared's /spec/managed/roles is in ArgoCD ignoreDifferences with
+# RespectIgnoreDifferences=true, so a new consumer role is never applied by sync.
+# Apply the role that apps/databases/values.yaml declares by hand (the Database CR
+# then succeeds on its next retry):
+kubectl -n databases patch cluster pg-shared --type json -p '[{"op":"add","path":"/spec/managed/roles/-",
+  "value":{"name":"email-mcp","ensure":"present","login":true,"passwordSecret":{"name":"email-mcp-pg-credentials"}}}]'
 kubectl -n email-mcp create secret docker-registry ocir-creds \
   --docker-server=syd.ocir.io \
   --docker-username="$(vault kv get -field=username kv/oci/ocir)" \
