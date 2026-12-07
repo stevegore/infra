@@ -113,3 +113,6 @@ consumers:
   - name: whatsapp-mcp
     passwordSecret: whatsapp-mcp-pg-credentials
     vaultPath: whatsapp-mcp/config
+  - name: email-mcp
+    passwordSecret: email-mcp-pg-credentials
+    vaultPath: email-mcp/config

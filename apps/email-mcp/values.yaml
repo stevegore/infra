@@ -1,0 +1,56 @@
+# Stateless (accounts + encrypted refresh tokens live in pg-shared), so a
+# normal rolling update is fine. One replica is plenty for a personal MCP.
+replicaCount: 1
+
+image:
+  repository: syd.ocir.io/sdajdczqv0qo/email-mcp
+  # Bumped from the email-mcp repo's build (manual while DEPLOY_ENABLED=false).
+  tag: "7a6450b78e88699aef4edd9a0c44716c32dbdd38"
+  pullPolicy: IfNotPresent
+
+# OCIR pull secret — manual bootstrap once after the namespace first syncs
+# (same pattern as whatsapp-mcp / garmin-mcp):
+#   kubectl -n email-mcp create secret docker-registry ocir-creds \
+#     --docker-server=syd.ocir.io \
+#     --docker-username="$(vault kv get -field=username kv/oci/ocir)" \
+#     --docker-password="$(vault kv get -field=auth_token kv/oci/ocir)"
+imagePullSecrets:
+  - name: ocir-creds
+
+resources:
+  requests:
+    memory: 48Mi
+    cpu: 10m
+  limits:
+    memory: 256Mi
+    cpu: 500m
+
+service:
+  type: ClusterIP
+  port: 8080
+
+# Postgres: pg-shared (CloudNativePG). The role + database "email-mcp" are
+# provisioned by apps/databases (consumers entry) from the same Vault path.
+database:
+  host: pg-shared-rw.databases.svc.cluster.local
+  name: email-mcp
+  sslmode: require
+
+config:
+  PUBLIC_URL: https://gmail.stevegore.au
+  TZ_DISPLAY: Australia/Sydney
+
+# VSO config — secret at kv/email-mcp/config with fields:
+#   username / password   — pg-shared login (also read by apps/databases to
+#                           create the role; username must be "email-mcp")
+#   TOKEN_ENCRYPTION_KEY  — AES key material for stored Google refresh tokens.
+#                           Rotating it orphans every connected account.
+#   GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET — OAuth "Web application" client,
+#                           redirect URI https://gmail.stevegore.au/oauth/callback
+vault:
+  enabled: true
+  mount: kv
+  path: email-mcp/config
+  refreshAfter: 1h
+  authRole: vault-secrets-operator
+  secretName: email-mcp-config

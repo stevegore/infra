@@ -290,6 +290,27 @@ data:
       respond 404
     }
 
+    # Multi-account Gmail MCP (apps/email-mcp) — same secret-path gate
+    # (kv/caddy/config → email_mcp_path_secret). Connector URL:
+    # https://gmail.stevegore.au/<secret>/mcp ; account UI: .../<secret>/
+    # X-Forwarded-Prefix lets the UI build its links under the secret path.
+    # /oauth/callback is the public Google redirect target; it only accepts a
+    # single-use state nonce minted by the (secret) UI.
+    gmail.stevegore.au {
+      redir /{$EMAIL_MCP_PATH_SECRET} /{$EMAIL_MCP_PATH_SECRET}/
+      handle_path /{$EMAIL_MCP_PATH_SECRET}/* {
+        reverse_proxy email-mcp.email-mcp.svc.cluster.local:8080 {
+          header_up X-Forwarded-Prefix /{$EMAIL_MCP_PATH_SECRET}
+        }
+      }
+      handle /oauth/callback {
+        reverse_proxy email-mcp.email-mcp.svc.cluster.local:8080 {
+          header_up -X-Forwarded-Prefix
+        }
+      }
+      respond 404
+    }
+
     stats.stevegore.au {
       reverse_proxy pico:8001
       import defaults
