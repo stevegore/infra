@@ -67,6 +67,9 @@ config:
   # request every BACKFILL_DELAY_SECONDS. BACKFILL_DAYS=0 means all of it.
   BACKFILL: "true"
   BACKFILL_DELAY_SECONDS: "5"
+  # messagix/whatsmeow log at warn by default, which is mostly harmless
+  # "Unknown dependency in sp" noise from Messenger features they don't handle.
+  MSGR_LOG_LEVEL: error
   BACKFILL_DAYS: "0"
   # Claude vision descriptions run only when ANTHROPIC_API_KEY is present in Vault.
   VISION_MODEL: claude-haiku-5-5
