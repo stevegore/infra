@@ -1,0 +1,6 @@
+apiVersion: v2
+name: messenger-mcp
+description: Facebook Messenger archive (plain + encrypted chats, edits, deletions, OCR'd media) served over MCP for Claude / ChatGPT
+type: application
+version: 0.1.0
+appVersion: "0.1.0"

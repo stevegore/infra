@@ -92,6 +92,15 @@ spec:
                 secretKeyRef:
                   name: {{ .Values.vault.config.secretName }}
                   key: whatsapp_mcp_path_secret
+            # Secret URL-path segment gating messenger.stevegore.au (MCP server).
+            # Optional so Caddy still starts before the key is added to Vault; the
+            # vhost answers 404 to everything until it's set (see configmap.yaml).
+            - name: MESSENGER_MCP_PATH_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.vault.config.secretName }}
+                  key: messenger_mcp_path_secret
+                  optional: true
             # Secret URL-path segment gating gmail.stevegore.au (email-mcp).
             - name: EMAIL_MCP_PATH_SECRET
               valueFrom:

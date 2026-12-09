@@ -290,6 +290,21 @@ data:
       respond 404
     }
 
+    # Messenger archive MCP — same secret-path gate (kv/caddy/config →
+    # messenger_mcp_path_secret). Connector URL: https://messenger.stevegore.au/<secret>/mcp
+    # Login during setup: POST cookies to .../<secret>/login, backup PIN to .../<secret>/history-pin
+    # The env var is optional (see deployment.yaml); @configured keeps the vhost a
+    # plain 404 until it's set, since an empty secret would otherwise expose "//mcp".
+    messenger.stevegore.au {
+      @configured expression `{env.MESSENGER_MCP_PATH_SECRET} != ""`
+      handle @configured {
+        handle_path /{$MESSENGER_MCP_PATH_SECRET}/* {
+          reverse_proxy messenger-mcp.messenger-mcp.svc.cluster.local:8080
+        }
+      }
+      respond 404
+    }
+
     # Multi-account Gmail MCP (apps/email-mcp) — same secret-path gate
     # (kv/caddy/config → email_mcp_path_secret). Connector URL:
     # https://gmail.stevegore.au/<secret>/mcp ; account UI: .../<secret>/

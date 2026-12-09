@@ -116,3 +116,6 @@ consumers:
   - name: email-mcp
     passwordSecret: email-mcp-pg-credentials
     vaultPath: email-mcp/config
+  - name: messenger-mcp
+    passwordSecret: messenger-mcp-pg-credentials
+    vaultPath: messenger-mcp/config

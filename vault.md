@@ -60,7 +60,7 @@ Used by Vault Secrets Operator and application pods to authenticate.
 **Roles:**
 | Role | Bound Service Accounts | Bound Namespaces | Policies |
 |------|------------------------|------------------|----------|
-| vault-secrets-operator | vault-secrets-operator-controller-manager, default | vault-secrets-operator, caddy, vaultwarden, tailscale-operator, homepage, databases, authentik, adminer, strava-keeper, garmin-mcp, gym-booker, argocd, uptime-kuma, whatsapp-mcp, email-mcp | caddy, vaultwarden, tailscale-operator, homepage, pg-backups, authentik, adminer, strava-keeper, garmin-mcp, gym-booker, argocd, uptime-kuma, whatsapp-mcp, email-mcp |
+| vault-secrets-operator | vault-secrets-operator-controller-manager, default | vault-secrets-operator, caddy, vaultwarden, tailscale-operator, homepage, databases, authentik, adminer, strava-keeper, garmin-mcp, gym-booker, argocd, uptime-kuma, whatsapp-mcp, email-mcp, messenger-mcp | caddy, vaultwarden, tailscale-operator, homepage, pg-backups, authentik, adminer, strava-keeper, garmin-mcp, gym-booker, argocd, uptime-kuma, whatsapp-mcp, email-mcp, messenger-mcp |
 
 To onboard a new app namespace, append it to both `bound_service_account_namespaces` and (after writing the policy) `policies`:
 ```bash
@@ -343,7 +343,7 @@ spec:
 VSO's controller ClusterRole already grants cluster-wide `patch` on
 deployments/statefulsets/daemonsets, so no extra RBAC is needed.
 
-**Enabled on** (all env-consuming apps): `strava-keeper`, `caddy`, `whatsapp-mcp`, `email-mcp`,
+**Enabled on** (all env-consuming apps): `strava-keeper`, `caddy`, `whatsapp-mcp`, `email-mcp`, `messenger-mcp`,
 `vaultwarden`, `adminer`, `homepage` (targets are their own Deployments via
 `{{ include "<app>.fullname" . }}`), plus the upstream charts `authentik`
 (→ `authentik-server` + `authentik-worker`), `argocd` (→ `argocd-dex-server`),
