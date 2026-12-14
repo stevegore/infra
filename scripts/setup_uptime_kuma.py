@@ -150,6 +150,9 @@ monitors = [
     # WhatsApp session state too: catches a logged-out device (needs re-pairing),
     # not just a dead pod (it crash-looped OOM for a week in 2026-12 unnoticed).
     {"name": "WhatsApp MCP (in-cluster)","type": "keyword","kwargs": {"url": "http://whatsapp-mcp.whatsapp-mcp.svc.cluster.local:8080/healthz", "keyword": "whatsapp_connected=true logged_in=true"}, "tags": ["internal"]},
+    # messenger-mcp: same idea. Facebook expires the cookie login without warning
+    # (2026-12-10: "access token is no longer valid", archive silently stopped).
+    {"name": "Messenger MCP (in-cluster)","type": "keyword","kwargs": {"url": "http://messenger-mcp.messenger-mcp.svc.cluster.local:8080/healthz", "keyword": "messenger_connected=true encrypted_connected=true logged_in=true"}, "tags": ["internal"]},
     {"name": "pg-shared",               "type": "port",    "kwargs": {"hostname": "pg-shared-rw.databases.svc.cluster.local", "port": 5432},                                                                  "tags": ["internal", "infra"]},
 
     # pico-direct services (Tailscale Operator egress)

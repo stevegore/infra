@@ -95,6 +95,10 @@ echo "https://messenger.stevegore.au/$(vault kv get -field=messenger_mcp_path_se
 ## Operations
 
 - Health: `kubectl -n messenger-mcp logs deploy/messenger-mcp | grep -E 'level=(WARN|ERROR)'`
+- Monitoring: Uptime Kuma "Messenger MCP (in-cluster)" checks `/healthz` for
+  `messenger_connected=true encrypted_connected=true logged_in=true`, so it alerts when
+  Facebook expires the cookie login (POST fresh cookies to `/login`), not just when the pod
+  dies (`scripts/setup_uptime_kuma.py`).
 - Facebook checkpoint or expired cookies: `login_error` in `GET /login`. Clear the
   checkpoint in a browser, then POST fresh cookies.
 - Re-describe old images after adding an API key:
