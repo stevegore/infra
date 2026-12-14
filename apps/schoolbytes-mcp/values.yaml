@@ -1,6 +1,6 @@
 image:
   repository: syd.ocir.io/sdajdczqv0qo/schoolbytes-mcp
-  tag: "8e86c410cbeae371948e75a1567a78495d5c1db4"
+  tag: "a0b51da80da42f6b9868516428a69a03192e2d70"
 service:
   type: ClusterIP
   port: 8080

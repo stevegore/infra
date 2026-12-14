@@ -44,11 +44,16 @@ spec:
                   key: SESSION
           volumeMounts: [{ name: archive, mountPath: /data }]
           readinessProbe:
-            httpGet: { path: /healthz, port: http }
-            periodSeconds: 5
+            exec:
+              command: ["python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/healthz', timeout=3)"]
+            timeoutSeconds: 5
+            periodSeconds: 15
           livenessProbe:
-            httpGet: { path: /healthz, port: http }
+            exec:
+              command: ["python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/healthz', timeout=3)"]
+            timeoutSeconds: 5
             initialDelaySeconds: 30
+            periodSeconds: 60
           resources:
             requests: { memory: 160Mi, cpu: 50m }
             limits: { memory: 768Mi, cpu: "1" }
