@@ -101,6 +101,12 @@ spec:
                   name: {{ .Values.vault.config.secretName }}
                   key: messenger_mcp_path_secret
                   optional: true
+            - name: SCHOOLBYTES_MCP_PATH_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.vault.config.secretName }}
+                  key: schoolbytes_mcp_path_secret
+                  optional: true
             # Secret URL-path segment gating gmail.stevegore.au (email-mcp).
             - name: EMAIL_MCP_PATH_SECRET
               valueFrom:

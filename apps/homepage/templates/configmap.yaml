@@ -161,6 +161,9 @@ data:
             icon: adminer.png
 
     - Custom Apps:
+        - School Bytes:
+            href: https://portal.schoolbytes.education/
+            description: Parent portal (MCP URL stored in Vault)
         - NuraSpace:
             href: https://desk.stevegore.au
             description: NuraSpace App

@@ -305,6 +305,17 @@ data:
       respond 404
     }
 
+    schoolbytes.stevegore.au {
+      @configured expression `{env.SCHOOLBYTES_MCP_PATH_SECRET} != ""`
+      handle @configured {
+        handle /{$SCHOOLBYTES_MCP_PATH_SECRET}/mcp {
+          rewrite * /mcp
+          reverse_proxy schoolbytes-mcp.schoolbytes-mcp.svc.cluster.local:8080
+        }
+      }
+      respond 404
+    }
+
     # Multi-account Gmail MCP (apps/email-mcp) — same secret-path gate
     # (kv/caddy/config → email_mcp_path_secret). Connector URL:
     # https://gmail.stevegore.au/<secret>/mcp ; account UI: .../<secret>/

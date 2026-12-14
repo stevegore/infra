@@ -1,0 +1,4 @@
+apiVersion: v2
+name: schoolbytes-mcp
+description: Read-only parent portal and searchable School Bytes archive
+version: 0.1.0

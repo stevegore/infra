@@ -60,6 +60,7 @@ Used by Vault Secrets Operator and application pods to authenticate.
 **Roles:**
 | Role | Bound Service Accounts | Bound Namespaces | Policies |
 |------|------------------------|------------------|----------|
+| schoolbytes-mcp | default | schoolbytes-mcp | schoolbytes-mcp |
 | vault-secrets-operator | vault-secrets-operator-controller-manager, default | vault-secrets-operator, caddy, vaultwarden, tailscale-operator, homepage, databases, authentik, adminer, strava-keeper, garmin-mcp, gym-booker, argocd, uptime-kuma, whatsapp-mcp, email-mcp, messenger-mcp | caddy, vaultwarden, tailscale-operator, homepage, pg-backups, authentik, adminer, strava-keeper, garmin-mcp, gym-booker, argocd, uptime-kuma, whatsapp-mcp, email-mcp, messenger-mcp |
 
 To onboard a new app namespace, append it to both `bound_service_account_namespaces` and (after writing the policy) `policies`:
@@ -185,6 +186,7 @@ Key-value secrets engine for application credentials.
 | kv/homelab/pushover | Pushover "Homelab notification" app: `app_token`, `user_key`, `app_name`. Written by hand, **not** by `vault-token-sync.sh` (that script only walks `*.token` files and writes a single `token` field). Read by `scripts/arr-malware-watchdog.sh` and `scripts/pushover-notify.sh` (the generic systemd `OnFailure=` alerter) via the same AppRole, and in-cluster via VSO by `vault-kv-export` and `uptime-kuma` (reconcile hook → Kuma's Pushover notification). | pico-token-sync, vault-kv-export + uptime-kuma (VSO) |
 | kv/homelab/renovate | GitHub fine-grained PAT for the Renovate workflow: `token`, plus `purpose`/`scopes`/`consumer`/`created` metadata. Scoped to `stevegore/infra` only (contents, pull requests, workflows — all read+write). Written by hand. **Vault is the origin of record; GitHub Actions holds a copy as the repo secret `RENOVATE_TOKEN`.** Nothing reads this path automatically — on rotation, re-push it with:<br>`vault kv get -field=token kv/homelab/renovate \| gh secret set RENOVATE_TOKEN --repo stevegore/infra`<br>See [`AUTO_UPDATES.md`](AUTO_UPDATES.md). | pico-token-sync |
 | kv/strava-keeper/config | Strava Keeper: STRAVA_CLIENT_ID, STRAVA_CLIENT_SECRET, STRAVA_VERIFY_TOKEN, MYSQL_DSN | strava-keeper |
+| kv/schoolbytes-mcp/config | SESSION (parent portal cookie JSON). Caddy path in kv/caddy/config as schoolbytes_mcp_path_secret. | schoolbytes-mcp |
 | kv/gym-booker/config | Gym Booker: USERS_YAML (credential references, gym passwords/API keys and Pushover tokens only), MYSQL_DSN, FLASK_SECRET_KEY, ADMIN_PASSWORD. Profiles, schedules and exclusions moved to MySQL on 2026-09-06 | gym-booker |
 
 > **This table is not exhaustive.** A walk of the live mount on 2026-08-18 found

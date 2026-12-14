@@ -1,0 +1,16 @@
+image:
+  repository: syd.ocir.io/sdajdczqv0qo/schoolbytes-mcp
+  tag: "8e86c410cbeae371948e75a1567a78495d5c1db4"
+service:
+  type: ClusterIP
+  port: 8080
+persistence:
+  storageClass: oci-fss
+  size: 1Gi
+vault:
+  enabled: true
+  mount: kv
+  path: schoolbytes-mcp/config
+  refreshAfter: 5m
+  authRole: schoolbytes-mcp
+  secretName: schoolbytes-mcp-config
