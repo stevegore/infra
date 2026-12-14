@@ -24,6 +24,11 @@ docs: [stevegore/messenger-mcp](https://github.com/stevegore/messenger-mcp).
   `kv/caddy/config → messenger_mcp_path_secret`. Connector URL:
   `https://messenger.stevegore.au/<secret>/mcp`. Treat it as a credential: anyone with it
   can read every chat, and `/login` under it accepts new cookies.
+- **Home IP egress:** all traffic to Meta goes through the `fb-proxy` SOCKS5 stack on
+  pico (`pico/fb-proxy`), reached over the tailnet via the `pico` egress Service, because
+  Facebook logged out the session within two minutes of it appearing from the OKE IP.
+  `FB_PROXY` in Vault holds the URL; its password is also the stack's Portainer Env
+  `FB_PROXY_PASSWORD`. If pico is down, Messenger sync pauses (no direct fallback).
 - **Single replica, Recreate:** one Messenger session per login (see `values.yaml`).
 
 ## Bootstrap (once)

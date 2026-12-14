@@ -1,0 +1,21 @@
+# SOCKS5 proxy so messenger-mcp (on OKE) talks to Facebook from the home IP.
+# Facebook ends sessions whose cookies jump from a home IP to a datacenter IP;
+# through this the server looks like another device on the home connection.
+#
+# Reached from OKE over the tailnet (apps/messenger-mcp/templates/pico-egress.yaml).
+# Auth is required, and only Meta's domains are allowed, so it can't be used as
+# a general-purpose proxy. The password lives in this stack's Portainer Env and in
+# kv/messenger-mcp/config → FB_PROXY (socks5://messenger:<password>@pico:1080).
+services:
+  fb-proxy:
+    image: serjs/go-socks5-proxy:latest@sha256:0af522996f402c03ecd985a87997158eabeb28935365e3a384df37eafcf740ea
+    container_name: fb-proxy
+    restart: unless-stopped
+    ports:
+      - "1080:1080"
+    environment:
+      PROXY_USER: messenger
+      PROXY_PASSWORD: ${FB_PROXY_PASSWORD}
+      PROXY_PORT: "1080"
+      # Hostnames only (clients resolve through the proxy).
+      ALLOWED_DEST_FQDN: '(^|\.)(facebook\.com|facebook\.net|fbcdn\.net|fbsbx\.com|messenger\.com|whatsapp\.net|whatsapp\.com)$'

@@ -76,6 +76,15 @@ spec:
                   name: {{ .Values.vault.secretName }}
                   key: HISTORY_PIN
                   optional: true
+            {{- if .Values.pico.enabled }}
+            # Not optional: without it the server would connect from the
+            # datacenter IP, which Facebook logs out.
+            - name: FB_PROXY
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.vault.secretName }}
+                  key: FB_PROXY
+            {{- end }}
             {{- range $k, $v := .Values.config }}
             - name: {{ $k }}
               value: {{ $v | quote }}
