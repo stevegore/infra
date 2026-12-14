@@ -146,6 +146,10 @@ monitors = [
     # email-mcp (gmail.stevegore.au) is likewise gated by a secret path; /healthz
     # pings its Postgres too.
     {"name": "Email MCP (in-cluster)",  "type": "keyword", "kwargs": {"url": "http://email-mcp.email-mcp.svc.cluster.local:8080/healthz", "keyword": "ok"},                                       "tags": ["internal"]},
+    # whatsapp-mcp: /healthz is 200 whenever Postgres answers, so match the
+    # WhatsApp session state too: catches a logged-out device (needs re-pairing),
+    # not just a dead pod (it crash-looped OOM for a week in 2026-12 unnoticed).
+    {"name": "WhatsApp MCP (in-cluster)","type": "keyword","kwargs": {"url": "http://whatsapp-mcp.whatsapp-mcp.svc.cluster.local:8080/healthz", "keyword": "whatsapp_connected=true logged_in=true"}, "tags": ["internal"]},
     {"name": "pg-shared",               "type": "port",    "kwargs": {"hostname": "pg-shared-rw.databases.svc.cluster.local", "port": 5432},                                                                  "tags": ["internal", "infra"]},
 
     # pico-direct services (Tailscale Operator egress)
