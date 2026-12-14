@@ -11,7 +11,7 @@ image:
   repository: syd.ocir.io/sdajdczqv0qo/messenger-mcp
   # Bumped by the messenger-mcp repo's build-deploy workflow (or by hand while
   # its DEPLOY_ENABLED variable is false).
-  tag: "467a0403fc6abcba8c6c7d6243d834d2387893ea"
+  tag: "b3acacd7704ad6a4b5f8bb76acb95339c00678d7"
   pullPolicy: IfNotPresent
 
 # OCIR pull secret — manual bootstrap once after the namespace first syncs
