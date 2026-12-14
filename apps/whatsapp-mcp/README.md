@@ -73,8 +73,10 @@ echo "https://whatsapp.stevegore.au/$(vault kv get -field=whatsapp_mcp_path_secr
 
 - Health: `kubectl -n whatsapp-mcp logs deploy/whatsapp-mcp | grep -E 'level=(WARN|ERROR)'`
 - Monitoring: Uptime Kuma "WhatsApp MCP (in-cluster)" checks `/healthz` for
-  `whatsapp_connected=true logged_in=true`, so it also alerts when the device is logged
-  out and needs re-pairing (`scripts/setup_uptime_kuma.py`).
+  `whatsapp_connected=true logged_in=true vision_ok=true`, so it also alerts when the device is logged
+  out and needs re-pairing. `vision_ok` turns false after 5 image-description calls fail in a row (e.g. the
+  Anthropic credit ran out); after fixing it, re-describe with `whatsapp-mcp requeue-media
+  --missing-descriptions` (`scripts/setup_uptime_kuma.py`).
 - Re-describe old images after adding an API key:
   `kubectl -n whatsapp-mcp exec deploy/whatsapp-mcp -- whatsapp-mcp requeue-media --missing-descriptions`
 - Rotating the URL secret: same as garmin-mcp (new value in `kv/caddy/config`, force VSO

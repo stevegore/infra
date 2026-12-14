@@ -101,9 +101,11 @@ echo "https://messenger.stevegore.au/$(vault kv get -field=messenger_mcp_path_se
 
 - Health: `kubectl -n messenger-mcp logs deploy/messenger-mcp | grep -E 'level=(WARN|ERROR)'`
 - Monitoring: Uptime Kuma "Messenger MCP (in-cluster)" checks `/healthz` for
-  `messenger_connected=true encrypted_connected=true logged_in=true`, so it alerts when
+  `messenger_connected=true encrypted_connected=true logged_in=true vision_ok=true`, so it alerts when
   Facebook expires the cookie login (POST fresh cookies to `/login`), not just when the pod
-  dies (`scripts/setup_uptime_kuma.py`).
+  dies. `vision_ok` turns false after 5 image-description calls fail in a row (e.g. the
+  Anthropic credit ran out); after fixing it, re-describe with `messenger-mcp requeue-media
+  --missing-descriptions` (`scripts/setup_uptime_kuma.py`).
 - Facebook checkpoint or expired cookies: `login_error` in `GET /login`. Clear the
   checkpoint in a browser, then POST fresh cookies.
 - Re-describe old images after adding an API key:
