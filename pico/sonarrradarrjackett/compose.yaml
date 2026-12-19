@@ -13,7 +13,7 @@ services:
    - /srv/movies:/movies
   environment:
    - TZ=Australia/Sydney
-  image: linuxserver/radarr:7.0.3@sha256:77dff080a4596fc5d13ed3af0753aa34747d7b600b8d7b831b6f5bb9e1cbeb9b # https://hub.docker.com/r/linuxserver/radarr/tags
+  image: linuxserver/radarr:7.0.3@sha256:07d984c203ea7f124d7382cf8155b3a84737f2d7877447259c9d20b69702d994 # https://hub.docker.com/r/linuxserver/radarr/tags
  
  sonarr:
   container_name: sonarr
