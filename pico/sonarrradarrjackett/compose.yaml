@@ -41,7 +41,7 @@ services:
    - jackett-config:/config
   environment:
    - TZ=Australia/Sydney
-  image: linuxserver/jackett:0.25.77@sha256:3be34483c128b1ff5d902a38fefcebd4ad2e5bc1e11e748e5c5ea9f495fd51ee  # https://hub.docker.com/r/linuxserver/jackett/tags
+  image: linuxserver/jackett:0.25.221@sha256:3ded5bff72ccb20efb1759a4ec2784efb8d86ae7d23a6884a859ea0f84e76756  # https://hub.docker.com/r/linuxserver/jackett/tags
 
  flaresolverr:
   container_name: flaresolverr
