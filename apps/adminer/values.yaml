@@ -19,7 +19,7 @@ image:
   # Digest-pinned: a bare "6" with IfNotPresent never re-pulls, so the node kept
   # serving PHP 8.4.24 after the php2shell fix (CVE-2026-109618/109619, fixed in
   # 8.4.27). Renovate bumps the digest.
-  tag: "6@sha256:cb8e97bff72b58e911743a0609075446bc0881fb7eca79137d8bc73736840a2b"
+  tag: "6@sha256:73bc65fbb4867417a71ff7e731aa4d40c390e63aa16b1c978542c0304d2ec92d"
   pullPolicy: IfNotPresent
 
 resources:
