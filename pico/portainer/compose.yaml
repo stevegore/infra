@@ -8,7 +8,7 @@ services:
     # Portainer fails closed if the binary is older than the database schema,
     # so this pin only ever moves forward. Cold backup of portainer_data taken
     # before the upgrade lives in /opt/portainer/backups/.
-    image: portainer/portainer-ee:2.45.6@sha256:c4cc8751a345ed60c9f3ffefae508dbd25d694acff06e923e49c90899dcb9331
+    image: portainer/portainer-ee:3.2.1@sha256:7892bf18f629c59cd276c0167d57ea17dc67e3a599c7ba1fb0e6c0c74541c9b7
     network_mode: host
     restart: always
     volumes:
