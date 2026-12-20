@@ -1473,7 +1473,7 @@ image to GHCR is the fix: a prune can no longer strand it.
 | -------------------------------- | -------------------------------------------------------------- | ------- |
 | immich-immich-server-1           | ghcr.io/immich-app/immich-server:release                       | Running |
 | immich-immich-machine-learning-1 | ghcr.io/immich-app/immich-machine-learning:release             | Running |
-| immich-immich-database-1         | ghcr.io/immich-app/postgres:14-vectorchord0.3.0-pgvectors0.2.0 | Running |
+| immich-immich-database-1         | ghcr.io/immich-app/postgres:16-vectorchord1.5.0                | Running |
 | immich-immich-redis-1            | redis:7.2-alpine                                               | Running |
 
 **Docker Compose:** managed by Portainer (env inlined; no separate stack.env)
@@ -1526,9 +1526,10 @@ services:
       test: redis-cli ping || exit 1
 
   immich-database:
-    image: ghcr.io/immich-app/postgres:14-vectorchord0.3.0-pgvectors0.2.0
+    image: ghcr.io/immich-app/postgres:16-vectorchord1.5.0
     container_name: immich-immich-database-1
     restart: unless-stopped
+    shm_size: 128mb
     environment:
       POSTGRES_DB: immich
       POSTGRES_USER: immich
@@ -1561,6 +1562,8 @@ services:
 **Hardware transcoding (VAAPI):** The external library is large (~295k assets, ~62k videos). Video transcoding originally ran in software, pegging all 12 cores (load ~17) and exhausting swap whenever the library scan (`library.scan.cronExpression: 0 */6 * * *`) re-queued missing jobs. Fixed 2026-06-08 by passing the AMD Ryzen 5600G iGPU into `immich-server` (`devices: /dev/dri`, `group_add: 109 render / 44 video`) and setting hardware acceleration to VAAPI. The accel setting is **DB-based** (no config file): `system_metadata` key `system-config` → `ffmpeg.accel = "vaapi"`, `accelDecode = false` (HW decode left off — VCN HEVC decode can be flaky). After a direct DB edit, restart `immich-immich-server-1` to reload. Verify via server logs: `Transcoding video … with VAAPI-accelerated encoding`. Result: load ~17 → ~10, server CPU 800%+ → ~450%.
 
 **Host inotify limit:** The external-library filesystem watcher (`library.watch.enabled: true`) watches ~268k files, exceeding the default `fs.inotify.max_user_watches = 65536` and spamming `ENOSPC` (500k+ errors, server restart loop). Raised on the pico host 2026-06-08 to `524288` watches / `512` instances, persisted in `/etc/sysctl.d/99-inotify.conf`. This is a **host kernel sysctl** — it cannot live in the compose stack (`fs.inotify.*` is non-namespaced and rejected by Docker `sysctls:`).
+
+**Immich v4 needs a newer VectorChord:** the v4.0.0 digest bump (#271) self-merged on 2026-12-20 and crash-looped ~1,400 times: v4 rebuilds `clip_index`/`face_index` at startup with options VectorChord 0.3.0 rejects (`residual_quantization can be enabled only if distance type is L2`), rewriting the tables each time. Fixed by moving the database image to `16-vectorchord1.5.0` (Postgres stays on 16). Immich updates the extension and reindexes itself on first start; don't interrupt it. Rollback needs the pre-upgrade data directory `/media/m2/immich/database.pre-vchord1.5-20261220` together with the old database image and a v3 server, because VectorChord has no downgrade path.
 
 ---
 
