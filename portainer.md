@@ -238,7 +238,6 @@ services:
         max-size: 10m
     networks:
       - transmission
-    ports:
     image: haugene/transmission-openvpn:5.5
     sysctls:
       - "net.ipv6.conf.all.disable_ipv6=0"
@@ -342,7 +341,6 @@ services:
     restart: unless-stopped
     networks:
       - transmission_net
-    ports:
     environment:
       - LOG_LEVEL=info
       - LOG_HTML=false
