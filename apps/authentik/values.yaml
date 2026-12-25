@@ -169,6 +169,10 @@ authentik:
           memory: 32Mi
 
   server:
+    podAnnotations:
+      # Rolls the pods so they drop the default ServiceAccount token; see
+      # templates/default-serviceaccount.yaml.
+      stevegore.au/default-sa-token: unmounted
     initContainers: *waitForDB
 
     # 2 replicas. Authentik's server is the front door for *every* protected

@@ -13,8 +13,15 @@ services:
     container_name: bitwarden
     restart: always
     ports:
+      # 3012 (the old websocket port) is gone: nothing has bound it since 1.31.
       - "8081:80"
-      - "3012:3012"
+    environment:
+      DOMAIN: https://bw2.stevegore.au
+      # Vaultwarden's default is open registration. Until 2026-12-26 these were
+      # unset here, so anyone could create an account on bw2.stevegore.au.
+      SIGNUPS_ALLOWED: "false"
+      INVITATIONS_ALLOWED: "false"
+      SHOW_PASSWORD_HINT: "false"
     volumes:
       - /usr/share/bitwarden:/data
     logging:

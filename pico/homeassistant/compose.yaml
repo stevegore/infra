@@ -52,6 +52,10 @@ services:
       - "2"
       - "--vendorid"
       - "4939"
+      # The websocket has no authentication. HA is on the host network and
+      # connects to ws://127.0.0.1:5580/ws, so nothing else needs it.
+      - "--listen-address"
+      - "127.0.0.1"
     security_opt:
       - apparmor=unconfined
     cap_add:

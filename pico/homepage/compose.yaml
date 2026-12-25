@@ -11,13 +11,30 @@ services:
     ports:
       - "8080:3000"
     environment:
-      HOMEPAGE_ALLOWED_HOSTS: "*"
+      # Kuma uses pico:8080, LAN browsers the other two.
+      HOMEPAGE_ALLOWED_HOSTS: "pico:8080,pico.local:8080,192.168.4.120:8080"
       HOMEPAGE_VAR_PORTAINER_TOKEN: ${HOMEPAGE_VAR_PORTAINER_TOKEN}
     extra_hosts:
       - "pico.local:192.168.4.120"
     volumes:
       - /home/steve/dashboards/homepage/config:/app/config
       - /media/m2:/media/m2:ro
+    logging:
+      driver: journald
+    depends_on:
+      - docker-proxy
+
+  # Homepage has no login, and mounting docker.sock (even :ro, which does not
+  # restrict the API) made it root on this host. This proxy answers read-only
+  # container listing only. config/docker.yaml points at docker-proxy:2375.
+  docker-proxy:
+    image: tecnativa/docker-socket-proxy:latest@sha256:2cfd6b651b35e7721f16a1c7920e2892ba1d24f534c66395881e3777b6335774
+    container_name: homepage-docker-proxy
+    restart: unless-stopped
+    environment:
+      CONTAINERS: "1"
+      POST: "0"
+    volumes:
       - /var/run/docker.sock:/var/run/docker.sock:ro
     logging:
       driver: journald
