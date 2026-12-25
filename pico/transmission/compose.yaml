@@ -20,8 +20,7 @@ services:
         max-size: 10m
     networks:
       - transmission
-    ports:
-      - "9093:9091"
+    # Not published directly; the proxy below (9092) is the only way in.
     image: haugene/transmission-openvpn:5.5@sha256:845fe4f75bb723919dd72363fae3bb7a2a89b6cb6f807c3b0c4073ebfdd42293
     sysctls:
       - "net.ipv6.conf.all.disable_ipv6=0"

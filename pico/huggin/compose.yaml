@@ -53,7 +53,8 @@ services:
     image: phpmyadmin@sha256:71ef851deb993e6afa458affe78990e7326cd5fdd5fae2d283121a0d5d26fc65
     restart: always
     ports:
-      - "3011:80"
+      # Loopback only: ssh -L 3011:localhost:3011 pico.local
+      - "127.0.0.1:3011:80"
     depends_on:
       - mysql
     environment:

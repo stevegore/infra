@@ -239,7 +239,6 @@ services:
     networks:
       - transmission
     ports:
-      - "9093:9091"
     image: haugene/transmission-openvpn:5.5
     sysctls:
       - "net.ipv6.conf.all.disable_ipv6=0"
@@ -263,7 +262,7 @@ volumes:
 ```
 
 **Purpose:** BitTorrent client with Windscribe VPN integration (Sydney node). The proxy container provides an nginx reverse proxy to the Transmission web UI.  
-**Ports:** 9093 -> 9091 (Transmission web UI), 9092 -> 8080 (nginx proxy)  
+**Ports:** 9092 -> 8080 (nginx proxy in front of the web UI)  
 **Network:** Uses external `transmission_net` bridge network, shared with sonarrradarrjackett stack  
 **VPN:** Windscribe OpenVPN via Sydney-Squidney endpoint. Windscribe renames endpoints periodically and the container re-pulls [vpn-configs-contrib](https://github.com/haugene/vpn-configs-contrib) on every start, so a removed endpoint name breaks startup on the next restart (this happened 2026-08-04 when `Sydney-OperaHouse` was deleted upstream).  
 **Config:** `transmission-home` (settings, torrents, resume state) lives in the `transmission-config` named volume at `/config/transmission-home`. It was migrated off the deprecated `/data/transmission-home` path on 2026-08-08; the old copy is retained at `/var/lib/transmission/transmission-home.migrated-20260808`. Note the named volume is also covered by Duplicati (which backs up `/var/lib/docker/volumes`) whereas `/var/lib/transmission` is not.  
@@ -344,7 +343,6 @@ services:
     networks:
       - transmission_net
     ports:
-      - 8191:8191
     environment:
       - LOG_LEVEL=info
       - LOG_HTML=false
@@ -363,7 +361,7 @@ networks:
 ```
 
 **Purpose:** Media automation - Sonarr for TV shows, Radarr for movies, Jackett for torrent indexing, FlareSolverr for Cloudflare bypass  
-**Ports:** 7878 (Radarr), 8989 (Sonarr), 9117 (Jackett), 8191 (FlareSolverr)  
+**Ports:** 7878 (Radarr), 8989 (Sonarr), 9117 (Jackett). FlareSolverr is not published  
 **Network:** Uses external `transmission_net` to communicate with Transmission VPN container  
 **Storage:** Radarr accesses `/srv/movies`, Sonarr accesses `/srv/tv`, both share `/var/lib/transmission` for download access  
 **Volumes:** `sonarrradarrjackett_radarr-config`, `sonarrradarrjackett_sonarr-config`, `sonarrradarrjackett_jackett-config`
@@ -1027,7 +1025,7 @@ services:
     image: phpmyadmin
     restart: always
     ports:
-      - "3011:80"
+      - "127.0.0.1:3011:80"
     depends_on:
       - mysql
     environment:
@@ -1039,7 +1037,7 @@ volumes:
 ```
 
 **Purpose:** Huginn - workflow automation and task scheduling platform  
-**Ports:** 3000 (Huginn web UI), 3011 (phpMyAdmin for database management)  
+**Ports:** 3000 (Huginn web UI), 3011 (phpMyAdmin, loopback only: `ssh -L 3011:localhost:3011 pico.local`)  
 **Services:**  
 
 - `web` - Main Huginn web process (handles UI and web requests)  
@@ -2118,7 +2116,7 @@ bash ~/code/infra/scripts/vw-mysql-to-sqlite.sh
 | 2342  | PhotoPrism            | photoprism-photoprism-1           | TCP      |
 | 3000  | Huginn                | huggin-web-1                      | TCP      |
 | 3005  | Plex Companion        | plex                              | TCP      |
-| 3011  | phpMyAdmin (Huginn)   | huggin-mysqladmin-1               | TCP      |
+| 3011  | phpMyAdmin (loopback)  | huggin-mysqladmin-1               | TCP      |
 | 3012  | Vaultwarden WebSocket | bitwarden                         | TCP      |
 | 3307  | HA MariaDB            | homeassistant-db (127.0.0.1 only) | TCP      |
 | ~~4357~~ | ~~HA Observer~~     | *(removed — port free)*           | —        |
@@ -2130,7 +2128,6 @@ bash ~/code/infra/scripts/vw-mysql-to-sqlite.sh
 | 8082  | Strava Bot            | stravabot-rs                      | TCP      |
 | 8083  | Stirling PDF          | pdf-stirling-pdf-1                | TCP      |
 | 8090  | Instagram Gallery     | ig-gallery                        | TCP      |
-| 8191  | FlareSolverr          | flaresolverr                      | TCP      |
 | 8111  | NuraSpace             | nuraspace2-nuraspace-1            | TCP      |
 | ~~8112~~ | ~~GymBooking~~     | *(migrated to OKE — port free)*   | —        |
 | 8123  | Home Assistant        | homeassistant-app                 | TCP      |
@@ -2141,7 +2138,6 @@ bash ~/code/infra/scripts/vw-mysql-to-sqlite.sh
 | 8844  | OwnCloud (stopped)    | owncloud_server                   | TCP      |
 | 8989  | Sonarr                | sonarr                            | TCP      |
 | 9092  | Transmission Proxy    | transmission-transmission-proxy-1 | TCP      |
-| 9093  | Transmission WebUI    | transmission-transmission-1       | TCP      |
 | 9117  | Jackett               | jackett                           | TCP      |
 | 21063 | HomeKit Bridge        | homeassistant-app                 | TCP      |
 | 32400 | Plex Primary          | plex                              | TCP      |

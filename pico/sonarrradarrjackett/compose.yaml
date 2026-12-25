@@ -48,8 +48,8 @@ services:
   restart: unless-stopped
   networks:
   - transmission_net
-  ports:
-   - 8191:8191
+  # No published port: it has no login and fetches any URL it is given.
+  # Jackett reaches it as http://flaresolverr:8191 on transmission_net.
   environment:
    - LOG_LEVEL=info
    - LOG_HTML=false
