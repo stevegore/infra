@@ -170,7 +170,9 @@ spec:
                 wget -qO- -T 5 "http://$ip:8080/" | grep -q '^cilium-canary '
               done
 
-              wget -qO- -T 10 http://1.1.1.1/cdn-cgi/trace | grep -q '^ip='
+              # TCP only: http://1.1.1.1 now redirects to an HTTPS cert that
+              # busybox wget can't handshake with, which failed every sync.
+              nc -z -w 10 1.1.1.1 443
               echo "all connectivity checks passed from $NODE_NAME"
           env:
             - name: NODE_NAME
