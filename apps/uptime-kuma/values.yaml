@@ -57,11 +57,9 @@ pico:
     - { name: sonarr,       port: 8989  }
     - { name: jackett,      port: 9117  }
     - { name: transmission, port: 9092  }
-    - { name: flaresolverr, port: 8191  }
     - { name: duplicati,    port: 8200  }
     - { name: stravabot,    port: 8082  }
     - { name: homepage,     port: 8080  }
-    - { name: phpmyadmin,   port: 3011  }
     - { name: stats,        port: 8001  }
 
 persistence:

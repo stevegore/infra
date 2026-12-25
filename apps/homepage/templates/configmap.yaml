@@ -64,10 +64,6 @@ data:
             href: http://pico:9092
             description: BitTorrent (Windscribe VPN)
             icon: transmission.png
-        - FlareSolverr:
-            href: http://pico:8191
-            description: Cloudflare bypass for Jackett
-            icon: mdi-shield-bug
 
     - Photos:
         - Immich:
@@ -151,10 +147,6 @@ data:
             href: http://pico:8200
             description: Backup Manager
             icon: duplicati.png
-        - phpMyAdmin:
-            href: http://pico:3011
-            description: Huginn Database
-            icon: phpmyadmin.png
         - Adminer:
             href: https://adminer.stevegore.au
             description: DB Browser — pg-shared + MySQL HeatWave

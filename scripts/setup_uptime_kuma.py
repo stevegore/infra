@@ -81,6 +81,9 @@ NOTIFICATION_NAME = "Pushover"
 DECONZ_PUSH_TOKEN = os.environ.get("DECONZ_PUSH_TOKEN")
 
 retired_monitor_names = {
+    # No longer published on pico's LAN/tailnet address (2026-12-26 audit).
+    "FlareSolverr",
+    "phpMyAdmin",
     "Gym Bookings (direct)",
     "Ping ampere-ubuntu (WG)",
     "PhotoPrism",
@@ -163,7 +166,6 @@ monitors = [
     {"name": "Sonarr",              "type": "http", "kwargs": {"url": "http://pico:8989/",                     "maxredirects": 5, "accepted_statuscodes_json": ACCEPT_OK},       "tags": ["internal", "media"]},
     {"name": "Jackett",             "type": "http", "kwargs": {"url": "http://pico:9117/UI/Dashboard",         "maxredirects": 0, "accepted_statuscodes_json": ACCEPT_302},      "tags": ["internal", "media"]},
     {"name": "Transmission",        "type": "http", "kwargs": {"url": "http://pico:9092/transmission/web/",    "maxredirects": 5, "accepted_statuscodes_json": ACCEPT_OK_REDIR}, "tags": ["internal", "media"]},
-    {"name": "FlareSolverr",        "type": "http", "kwargs": {"url": "http://pico:8191/",                     "maxredirects": 0, "accepted_statuscodes_json": ACCEPT_OK},       "tags": ["internal", "media"]},
     {"name": "Duplicati",           "type": "http", "kwargs": {"url": "http://pico:8200/",                     "maxredirects": 0, "accepted_statuscodes_json": ACCEPT_OK_REDIR}, "tags": ["internal", "infra"]},
     {"name": "Stirling PDF (direct)","type":"http", "kwargs": {"url": "http://pico:8083/",                     "maxredirects": 5, "accepted_statuscodes_json": ACCEPT_OK},       "tags": ["internal"]},
     {"name": "StravaBot",           "type": "port", "kwargs": {"hostname": "pico", "port": 8082},                                                                                "tags": ["internal"]},
@@ -173,7 +175,6 @@ monitors = [
     {"name": "NuraSpace",           "type": "http", "kwargs": {"url": "http://pico:8111/",                     "maxredirects": 5, "accepted_statuscodes_json": ACCEPT_OK_REDIR}, "tags": ["internal"]},
     {"name": "Portainer (direct)",  "type": "http", "kwargs": {"url": "http://pico:9000/",                     "maxredirects": 5, "accepted_statuscodes_json": ACCEPT_OK_REDIR}, "tags": ["internal", "infra"],  "aliases": ["Portainer (local)"]},
     {"name": "Stats (direct)",      "type": "http", "kwargs": {"url": "http://pico:8001/api/stats",            "maxredirects": 0, "accepted_statuscodes_json": ACCEPT_OK},       "tags": ["internal", "infra"]},
-    {"name": "phpMyAdmin",          "type": "http", "kwargs": {"url": "http://pico:3011/",                     "maxredirects": 5, "accepted_statuscodes_json": ACCEPT_OK_REDIR}, "tags": ["internal", "infra"]},
 ]
 
 OPTIONAL_FIELDS = ["url", "hostname", "port", "accepted_statuscodes_json", "maxredirects", "keyword", "headers", "push_token"]

@@ -69,7 +69,6 @@ GROUPS = [
         "Sonarr",
         "Jackett",
         "Transmission",
-        "FlareSolverr",
     ]),
     ("Security", [
         "Vault",
@@ -79,7 +78,6 @@ GROUPS = [
     ("Tools", [
         "Stirling PDF",
         "Stirling PDF (direct)",
-        "phpMyAdmin",
     ]),
     ("Custom Apps", [
         "Desk Service",
