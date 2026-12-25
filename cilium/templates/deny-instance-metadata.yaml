@@ -1,0 +1,37 @@
+# Block the OCI instance metadata service (IMDS) from application pods.
+#
+# Anything that can reach http://169.254.169.254 gets the node's instance
+# principal, and the `vault-instances` dynamic group matches every instance in
+# the compartment: it can use the Vault unseal key and read, overwrite or delete
+# the vault-storage and caddy-acme buckets. Verified reachable from an ordinary
+# pod on 2026-12-26.
+#
+# - TCP 80 only. The same address on port 53 is the VCN DNS resolver.
+# - `vault` is exempt: it needs instance principal for KMS unseal and storage.
+# - kube-system is exempt so this can never affect CoreDNS or the CNI.
+# - Host-network pods (CSI, kube-proxy, flannel) are not Cilium endpoints.
+# - enableDefaultDeny is off in both directions: this policy only subtracts one
+#   destination and must not switch the selected pods to default-deny.
+apiVersion: cilium.io/v2
+kind: CiliumClusterwideNetworkPolicy
+metadata:
+  name: deny-instance-metadata
+spec:
+  description: Deny OCI instance metadata (instance principal) to app pods
+  endpointSelector:
+    matchExpressions:
+      - key: k8s:io.kubernetes.pod.namespace
+        operator: NotIn
+        values:
+          - kube-system
+          - vault
+  enableDefaultDeny:
+    egress: false
+    ingress: false
+  egressDeny:
+    - toCIDR:
+        - 169.254.169.254/32
+      toPorts:
+        - ports:
+            - port: "80"
+              protocol: TCP

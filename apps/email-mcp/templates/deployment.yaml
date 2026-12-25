@@ -14,6 +14,9 @@ spec:
       labels:
         {{- include "email-mcp.selectorLabels" . | nindent 8 }}
     spec:
+      # No pod here talks to the Kubernetes API. The default ServiceAccount token
+      # is also a Vault login (role vault-secrets-operator), so don't hand it out.
+      automountServiceAccountToken: false
       {{- with .Values.imagePullSecrets }}
       imagePullSecrets:
         {{- toYaml . | nindent 8 }}

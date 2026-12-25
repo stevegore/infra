@@ -119,7 +119,8 @@ jobs:
             # Wait up to 5 min for the operation to finish + app to go Healthy.
             ok=0
             for _ in $(seq 1 60); do
-              json=$(curl -sS -f -H "$auth" "$ARGOCD/api/v1/applications/$app")
+              # Retry: a Caddy rollout drops this very connection.
+              json=$(curl -sS -f --retry 6 --retry-delay 5 --retry-all-errors -H "$auth" "$ARGOCD/api/v1/applications/$app")
               sync=$(jq -r '.status.sync.status // "Unknown"' <<<"$json")
               health=$(jq -r '.status.health.status // "Unknown"' <<<"$json")
               phase=$(jq -r '.status.operationState.phase // "—"' <<<"$json")
