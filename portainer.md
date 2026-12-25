@@ -1636,15 +1636,16 @@ services:
     ports:
       - "8080:3000"
     environment:
-      HOMEPAGE_ALLOWED_HOSTS: "*"
+      HOMEPAGE_ALLOWED_HOSTS: "pico:8080,pico.local:8080,192.168.4.120:8080"
       HOMEPAGE_VAR_PORTAINER_TOKEN: ${HOMEPAGE_VAR_PORTAINER_TOKEN}
     extra_hosts:
       - "pico.local:192.168.4.120"
     volumes:
       - /home/steve/dashboards/homepage/config:/app/config
-      - /var/run/docker.sock:/var/run/docker.sock:ro
       - /media/m2:/media/m2:ro
 ```
+
+**Docker access:** through the `homepage-docker-proxy` sidecar (read-only container listing); `config/docker.yaml` points at `docker-proxy:2375`. Never mount `docker.sock` here: Homepage has no login on the LAN.
 
 **Purpose:** Application dashboard with Docker widget integration.  
 **Ports:** 8080 → 3000  
@@ -1981,7 +1982,8 @@ unreferenced Supervisor images plus `os-agent` package remain for rollback.
 **Stack:** `vaultwarden-standby` (id 81, git-backed `pico/vaultwarden-standby/compose.yaml`, since 2026-10-28 — before that a hand-made container on 1.36.0)  
 **Status:** Running (warm standby — primary is OKE `vaultwarden` namespace)  
 **Network:** bridge  
-**Ports:** 8081 -> 80 (web UI), 3012 -> 3012 (WebSocket notifications)  
+**Ports:** 8081 -> 80 (web UI and notifications)  
+**Sign-ups:** disabled, like the primary (open until 2026-12-26)  
 **Command:** `/start.sh`  
 **Restart Policy:** always  
 **Healthcheck:** `/healthcheck.sh` (interval 60s, timeout 10s)  

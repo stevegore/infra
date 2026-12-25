@@ -134,7 +134,8 @@ handled by **Authentik** (`apps/authentik`, namespace `authentik`), not Caddy:
 - `auth.stevegore.au` reverse-proxies the Authentik server (the IdP + embedded
   forward-auth outpost). Login federates to **GitHub** (OAuth App), restricted to
   Steve's GitHub identity by an expression policy on the `stevegore` application.
-- Gated vhosts (`homepage`, `headlamp`, `desk`, `gym`, `markets`, `adminer`) use Caddy's
+- Gated vhosts (`homepage`, `headlamp`, `desk`, `gym`, `markets`, `adminer`,
+  `port`, `huginn`, `pdf`, `stats`, `uptime` except `/api/push/*`, and `bw` `/admin`) use Caddy's
   built-in `forward_auth` to the embedded outpost (`/outpost.goauthentik.io/`),
   defined by the `(authentik)` snippet in `apps/caddy`'s Caddyfile.
 - Caddy is now **stateless** w.r.t. auth (Authentik holds all session/OAuth
@@ -199,10 +200,10 @@ All services proxied through Caddy on OKE (NLB → 159.13.44.68).
 | argocd.stevegore.au      | argocd-server.argocd:80 (HTTP, insecure)  | ArgoCD   | ArgoCD in `--insecure` mode      |
 | hubble.stevegore.au      | hubble-ui.kube-system:80                   | Authentik| Cilium network-flow observability |
 | vault.stevegore.au       | vault.vault:8200                          | Vault UI | Vault handles own auth           |
-| bw.stevegore.au          | vaultwarden.vaultwarden:80                | —        | Vaultwarden; the notifications hub shares :80 (see below) |
+| bw.stevegore.au          | vaultwarden.vaultwarden:80                | —        | Vaultwarden; the notifications hub shares :80 (see below). `/admin` is behind Authentik |
 | homepage.stevegore.au    | homepage.homepage:3000                    | Authentik| Homepage dashboard               |
-| uptime.stevegore.au      | uptime-kuma.uptime-kuma:3001             | Uptime Kuma | Full UI + status page         |
-| status.stevegore.au      | uptime-kuma.uptime-kuma:3001             | —        | Custom-domain alias for the `homelab` status page (cname row managed by `scripts/setup_status_page.py`) |
+| uptime.stevegore.au      | uptime-kuma.uptime-kuma:3001             | Uptime Kuma | Admin UI, behind Authentik. Only `/api/push/*` is open (Pi heartbeat; token in the path) |
+| status.stevegore.au      | uptime-kuma.uptime-kuma:3001             | —        | Public `homelab` status page. Caddy serves only the read-only page paths; dashboard, login and push are 404 (cname row managed by `scripts/setup_status_page.py`) |
 | headlamp.stevegore.au    | headlamp.headlamp:80                      | Authentik| Kubernetes web dashboard         |
 | adminer.stevegore.au     | adminer.adminer:80                        | Authentik| DB browser — pg-shared + MySQL HeatWave |
 | garmin.stevegore.au      | garmin-mcp.garmin-mcp:8080                | Secret URL path | Garmin MCP server for Claude connectors; gated by `handle_path /{$GARMIN_MCP_PATH_SECRET}/*` (secret in `kv/caddy/config`), 404 otherwise. See `apps/garmin-mcp/README.md` |
@@ -234,11 +235,11 @@ error log, with clients silently failing to see each other's vault changes.
 | plex.stevegore.au   | 32400     | —        | Plex Media Server              |
 | photos.stevegore.au        | 2283      | —        | Immich photo library (primary) |
 | immich.stevegore.au        | 2283      | —        | Immich (alias)                 |
-| port.stevegore.au   | 9000      | —        | Portainer                      |
-| huginn.stevegore.au | 3000      | —        | Huginn                         |
-| pdf.stevegore.au    | 8083      | —        | Stirling PDF                   |
+| port.stevegore.au   | 9000      | —        | Portainer, behind Authentik    |
+| huginn.stevegore.au | 3000      | —        | Huginn, behind Authentik       |
+| pdf.stevegore.au    | 8083      | —        | Stirling PDF, behind Authentik (it has no login of its own) |
 | strava.stevegore.au | 8180      | —        | Stravakeeper (OKE, strava-keeper ns) |
-| stats.stevegore.au  | 8001      | —        | Stats server — public JSON + HTML dashboard (`scripts/STATS_SERVER.md`) |
+| stats.stevegore.au  | 8001      | —        | Stats server, behind Authentik; Homepage reads `pico:8001` directly (`scripts/STATS_SERVER.md`) |
 | gallery.stevegore.au       | 8090      | —        | Static Instagram collection grid (nginx on pico, `X-Robots-Tag: noindex`) |
 
 **Direct access (not via Caddy):**

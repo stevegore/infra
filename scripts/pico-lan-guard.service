@@ -1,0 +1,17 @@
+[Unit]
+Description=Accept new inbound connections only from the LAN and tailnet
+After=docker.service network-online.target
+Wants=network-online.target
+Requires=docker.service
+# Docker recreates its chains when it restarts, so follow it.
+PartOf=docker.service
+OnFailure=pushover-failure@%n.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/sbin/pico-lan-guard apply
+ExecStop=/usr/local/sbin/pico-lan-guard remove
+
+[Install]
+WantedBy=multi-user.target docker.service

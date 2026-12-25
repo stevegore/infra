@@ -16,7 +16,7 @@ the Portainer stack and its SQLite database are gone.
   MySQL holding the monitor config, this now only carries local state — it is **not** where
   monitors live, so restoring it does not restore your monitors.
 - **Exposure:** Caddy serves `uptime.stevegore.au` (Authentik-protected) and
-  `status.stevegore.au` (public status page, slug `homelab`), both proxying
+  `status.stevegore.au` (public status page paths only, slug `homelab`), both proxying
   `uptime-kuma.uptime-kuma.svc.cluster.local:3001`.
 - **Reaching pico:** `templates/pico-egress.yaml` creates a Tailscale egress Service so
   in-cluster Kuma can probe pico's internal ports (`http://pico:9092`, `http://pico:8191`, …).

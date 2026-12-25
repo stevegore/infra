@@ -35,7 +35,9 @@ data:
           consumer_key: !Env AUTHENTIK_GITHUB_CLIENT_ID
           consumer_secret: !Env AUTHENTIK_GITHUB_CLIENT_SECRET
           enabled: true
-          user_matching_mode: email_link
+          # Match on the GitHub account id only. email_link would attach any
+          # GitHub account presenting a matching email to an existing user.
+          user_matching_mode: identifier
           authentication_flow: !Find [authentik_flows.flow, [slug, default-source-authentication]]
           enrollment_flow: !Find [authentik_flows.flow, [slug, default-source-enrollment]]
       # Protected applications use this provider-specific authentication flow.
