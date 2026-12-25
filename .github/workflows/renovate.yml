@@ -74,7 +74,13 @@ jobs:
     # rewrites arrive as edits by the same sender as a human tick — the sender
     # can't tell them apart. The checkbox count can: a human tick adds an [x];
     # Renovate only ever clears them (after acting) or rewrites unticked boxes.
-    if: github.event_name != 'issues' || contains(github.event.issue.title, 'dashboard')
+    # This repo is public, so also require that the issue is Steve's own (the
+    # dashboard is opened with his PAT): otherwise anyone could open an issue
+    # called "dashboard", tick a box and start a run that holds the secrets.
+    if: >-
+      github.event_name != 'issues' ||
+      (contains(github.event.issue.title, 'dashboard') &&
+       github.event.issue.user.login == github.repository_owner)
     runs-on: ubuntu-latest
     outputs:
       run: ${{ steps.check.outputs.run }}

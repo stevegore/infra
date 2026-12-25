@@ -16,6 +16,9 @@ spec:
       labels:
         {{- include "uptime-kuma.selectorLabels" . | nindent 8 }}
     spec:
+      # No pod here talks to the Kubernetes API. The default ServiceAccount token
+      # is also a Vault login (role vault-secrets-operator), so don't hand it out.
+      automountServiceAccountToken: false
       containers:
         - name: uptime-kuma
           image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"

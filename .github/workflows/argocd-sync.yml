@@ -29,6 +29,9 @@ on:
         required: false
         default: ''
 
+permissions:
+  contents: read
+
 jobs:
   sync:
     runs-on: ubuntu-latest
@@ -42,10 +45,13 @@ jobs:
 
       - name: Determine target apps
         id: targets
+        env:
+          # Passed as env, never interpolated into the script (shell injection).
+          INPUT_APP: ${{ github.event.inputs.app }}
         run: |
           set -euo pipefail
           auth="Authorization: Bearer $ARGOCD_AUTH_TOKEN"
-          input='${{ github.event.inputs.app }}'
+          input="$INPUT_APP"
 
           if [ "$input" = "all" ]; then
             apps=$(curl -sS -f -H "$auth" "$ARGOCD/api/v1/applications" \
@@ -84,9 +90,11 @@ jobs:
           echo "apps=$apps" >> "$GITHUB_OUTPUT"
 
       - name: Sync
+        env:
+          TARGET_APPS: ${{ steps.targets.outputs.apps }}
         run: |
           set -euo pipefail
-          apps='${{ steps.targets.outputs.apps }}'
+          apps="$TARGET_APPS"
           if [ -z "${apps// }" ]; then
             echo "No app directories changed; nothing to sync."
             exit 0

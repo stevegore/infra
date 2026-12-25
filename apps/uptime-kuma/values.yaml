@@ -62,6 +62,7 @@ pico:
     - { name: stravabot,    port: 8082  }
     - { name: homepage,     port: 8080  }
     - { name: phpmyadmin,   port: 3011  }
+    - { name: stats,        port: 8001  }
 
 persistence:
   # OCI block volume floor is 50 GB regardless of what's requested.

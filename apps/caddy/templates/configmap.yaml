@@ -40,8 +40,22 @@ data:
 
     }
 
+    # `?` sets a header only when the backend didn't, so apps with their own
+    # (stricter) policy keep it. No X-Frame-Options/CSP here: those are per-app.
+    (security_headers) {
+      header {
+        ?Strict-Transport-Security "max-age=31536000"
+        ?X-Content-Type-Options "nosniff"
+        ?Referrer-Policy "strict-origin-when-cross-origin"
+        -Server
+        -X-Powered-By
+        -Via
+      }
+    }
+
     (defaults) {
       encode gzip
+      import security_headers
     }
 
     # Authentik domain-level forward-auth. Protected vhosts `import authentik`
@@ -66,6 +80,7 @@ data:
     # ----- Health -----
 
     healthz.stevegore.au {
+      import security_headers
       respond "OK"
     }
 
@@ -80,6 +95,7 @@ data:
     argocd.stevegore.au {
       # ArgoCD runs in --insecure mode (plain HTTP) — Caddy handles TLS termination
       reverse_proxy http://argocd-server.argocd.svc.cluster.local:80
+      import defaults
     }
 
     # No grpc.argocd vhost. argocd-server (server.insecure=true) resets h2c
@@ -96,13 +112,27 @@ data:
         X-Robots-Tag "none"
         -Server
       }
+      # Admin panel: ADMIN_TOKEN alone is a password on the internet, so put SSO
+      # in front of it. Clients never call /admin.
+      handle /outpost.goauthentik.io/* {
+        reverse_proxy authentik-server.authentik.svc.cluster.local:80
+      }
+      @admin path /admin /admin/*
+      handle @admin {
+        import authentik
+        reverse_proxy vaultwarden.vaultwarden.svc.cluster.local:80 {
+          header_up X-Real-IP {remote_host}
+        }
+      }
       # One upstream for everything, including /notifications/hub — Vaultwarden
       # 1.31.0+ multiplexes the websocket onto the main HTTP port. The old
       # split (hub -> :3012) silently 502'd every client's sync channel because
       # nothing binds 3012 any more; the web vault kept working, so it looked
       # fine. Caddy upgrades the websocket through this proxy on its own.
-      reverse_proxy vaultwarden.vaultwarden.svc.cluster.local:80 {
-        header_up X-Real-IP {remote_host}
+      handle {
+        reverse_proxy vaultwarden.vaultwarden.svc.cluster.local:80 {
+          header_up X-Real-IP {remote_host}
+        }
       }
       import defaults
     }
@@ -114,16 +144,36 @@ data:
       import defaults
     }
 
+    # /api/push/* stays open: the Raspberry Pi heartbeat posts there and the
+    # push token in the path is its credential. Everything else needs SSO.
     uptime.stevegore.au {
-      reverse_proxy uptime-kuma.uptime-kuma.svc.cluster.local:3001
+      handle /outpost.goauthentik.io/* {
+        reverse_proxy authentik-server.authentik.svc.cluster.local:80
+      }
+      handle /api/push/* {
+        reverse_proxy uptime-kuma.uptime-kuma.svc.cluster.local:3001
+      }
+      handle {
+        import authentik
+        reverse_proxy uptime-kuma.uptime-kuma.svc.cluster.local:3001
+      }
       import defaults
     }
 
     # Custom-domain alias for the public 'homelab' status page. Uptime Kuma
     # serves the right page at / based on Host header via status_page_cname
     # (managed by scripts/setup_status_page.py).
+    # Only the read-only status page is published. The same backend serves the
+    # admin dashboard, its login (over /socket.io) and /api/push, so anything
+    # not listed here is a 404.
     status.stevegore.au {
-      reverse_proxy uptime-kuma.uptime-kuma.svc.cluster.local:3001
+      @page path / /status /status/* /api/status-page/* /api/entry-page /api/badge/* /assets/* /upload/* /icon.svg /icon*.png /favicon.ico /apple-touch-icon.png /manifest.json /serviceWorker.js
+      handle @page {
+        reverse_proxy uptime-kuma.uptime-kuma.svc.cluster.local:3001
+      }
+      handle {
+        respond 404
+      }
       import defaults
     }
 
@@ -250,21 +300,31 @@ data:
     }
 
     port.stevegore.au {
+      reverse_proxy /outpost.goauthentik.io/* authentik-server.authentik.svc.cluster.local:80
+      import authentik
       reverse_proxy pico:9000
       import defaults
     }
 
     huginn.stevegore.au {
+      reverse_proxy /outpost.goauthentik.io/* authentik-server.authentik.svc.cluster.local:80
+      import authentik
       reverse_proxy pico:3000
       import defaults
     }
 
+    # Stirling PDF has no login of its own (DOCKER_ENABLE_SECURITY=false) and
+    # runs LibreOffice/URL fetches on whatever it is sent: never publish ungated.
     pdf.stevegore.au {
+      reverse_proxy /outpost.goauthentik.io/* authentik-server.authentik.svc.cluster.local:80
+      import authentik
       reverse_proxy pico:8083
+      import defaults
     }
 
     strava.stevegore.au {
       reverse_proxy strava-keeper.strava-keeper.svc.cluster.local:8180
+      import defaults
     }
 
     # Garmin MCP server for Claude (remote connector). Gated by a secret URL
@@ -274,6 +334,7 @@ data:
     # (kv/caddy/config → garmin_mcp_path_secret), so it never appears in git.
     # Connector URL: https://garmin.stevegore.au/<secret>/mcp
     garmin.stevegore.au {
+      import security_headers
       handle_path /{$GARMIN_MCP_PATH_SECRET}/* {
         reverse_proxy garmin-mcp.garmin-mcp.svc.cluster.local:8080
       }
@@ -284,6 +345,7 @@ data:
     # whatsapp_mcp_path_secret). Connector URL: https://whatsapp.stevegore.au/<secret>/mcp
     # Pairing QR during first setup: https://whatsapp.stevegore.au/<secret>/pair
     whatsapp.stevegore.au {
+      import security_headers
       handle_path /{$WHATSAPP_MCP_PATH_SECRET}/* {
         reverse_proxy whatsapp-mcp.whatsapp-mcp.svc.cluster.local:8080
       }
@@ -296,6 +358,7 @@ data:
     # The env var is optional (see deployment.yaml); @configured keeps the vhost a
     # plain 404 until it's set, since an empty secret would otherwise expose "//mcp".
     messenger.stevegore.au {
+      import security_headers
       @configured expression `{env.MESSENGER_MCP_PATH_SECRET} != ""`
       handle @configured {
         handle_path /{$MESSENGER_MCP_PATH_SECRET}/* {
@@ -306,6 +369,7 @@ data:
     }
 
     schoolbytes.stevegore.au {
+      import security_headers
       @configured expression `{env.SCHOOLBYTES_MCP_PATH_SECRET} != ""`
       handle @configured {
         handle /{$SCHOOLBYTES_MCP_PATH_SECRET}/mcp {
@@ -324,6 +388,7 @@ data:
     # single-use state nonce minted by the (secret) UI. /privacy is the public
     # privacy policy linked from the Google consent screen.
     gmail.stevegore.au {
+      import security_headers
       redir /{$EMAIL_MCP_PATH_SECRET} /{$EMAIL_MCP_PATH_SECRET}/
       handle_path /{$EMAIL_MCP_PATH_SECRET}/* {
         reverse_proxy email-mcp.email-mcp.svc.cluster.local:8080 {
@@ -342,6 +407,8 @@ data:
     }
 
     stats.stevegore.au {
+      reverse_proxy /outpost.goauthentik.io/* authentik-server.authentik.svc.cluster.local:80
+      import authentik
       reverse_proxy pico:8001
       import defaults
     }
