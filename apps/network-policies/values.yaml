@@ -92,6 +92,48 @@ policies:
     egress: { apiserver: true }
   - namespace: vault-kv-export
     egress: { internet: true }
+  # --- wave 4
+  - namespace: vaultwarden
+    ingress: [{ from: [caddy], ports: [80] }]
+    egress: { internet: true, mysql: true }
+  # Only Caddy may reach Authentik's port: the apps behind it trust the headers
+  # it returns, and its API should not be reachable from an arbitrary pod.
+  - namespace: authentik
+    ingress:
+      - { from: [caddy], ports: [9000] }
+      - { kubelet: true, ports: [9000] }
+    egress: { internet: true, apiserver: true }
+  - namespace: caddy
+    ingress: [{ public: true, ports: [80, 443] }]
+    egress: { internet: true }
+  # Each egress proxy to pico serves one namespace, on the ports it uses.
+  # Outbound stays open: WireGuard peers can be at any address, and the
+  # connector routes pico to MySQL.
+  - namespace: tailscale-operator
+    egress: { unrestricted: true }
+  - namespace: tailscale-operator
+    name: pico-for-caddy
+    selector: { tailscale.com/parent-resource-ns: caddy }
+    ingress: [{ from: [caddy], ports: [8123, 8111, 32400, 2283, 9000, 3000, 8083, 8001, 8090] }]
+    egress: { unrestricted: true }
+  - namespace: tailscale-operator
+    name: pico-for-homepage
+    selector: { tailscale.com/parent-resource-ns: homepage }
+    ingress: [{ from: [homepage], ports: [9000] }]
+    egress: { unrestricted: true }
+  - namespace: tailscale-operator
+    name: pico-for-messenger-mcp
+    selector: { tailscale.com/parent-resource-ns: messenger-mcp }
+    ingress: [{ from: [messenger-mcp], ports: [1080] }]
+    egress: { unrestricted: true }
+  - namespace: tailscale-operator
+    name: pico-for-uptime-kuma
+    selector: { tailscale.com/parent-resource-ns: uptime-kuma }
+    ingress:
+      - from: [uptime-kuma]
+        ports: [22, 8123, 8111, 32400, 2283, 9000, 3000, 8083, 7878, 8989, 9117, 9092, 8200, 8082, 8080, 8001]
+      - { icmpFrom: [uptime-kuma] }
+    egress: { unrestricted: true }
 
 # Pod Security Admission. `enforce` rejects new pods below the level.
 # ttyd (NET_ADMIN init container) and tailscale-operator (privileged proxies)
