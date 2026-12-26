@@ -13,8 +13,62 @@ resource "oci_objectstorage_bucket" "caddy_acme" {
   name           = "caddy-acme"
   namespace      = data.oci_objectstorage_namespace.export_namespace.namespace
   access_type    = "NoPublicAccess"
-  versioning     = "Disabled"
+  versioning     = "Enabled"
   storage_tier   = "Standard"
+}
+
+# CNPG base backups + WAL for pg-shared. Created out-of-band 2026-06-01, adopted
+# here 2026-12-26. Versioned so that a leaked backup key can't silently destroy
+# the backups: a delete or overwrite keeps the old copy for 14 days.
+import {
+  to = oci_objectstorage_bucket.pg_backups
+  id = "n/sdajdczqv0qo/b/pg-backups"
+}
+
+resource "oci_objectstorage_bucket" "pg_backups" {
+  compartment_id = var.compartment_ocid
+  name           = "pg-backups"
+  namespace      = data.oci_objectstorage_namespace.export_namespace.namespace
+  access_type    = "NoPublicAccess"
+  versioning     = "Enabled"
+  storage_tier   = "Standard"
+
+  lifecycle {
+    prevent_destroy = true
+  }
+}
+
+# Lifecycle rules run as the regional Object Storage service, which needs a grant.
+resource "oci_identity_policy" "objectstorage_lifecycle" {
+  compartment_id = oci_identity_compartment.export_main.id
+  name           = "objectstorage-lifecycle-policy"
+  description    = "Let Object Storage expire old versions in the versioned buckets below."
+  statements = [
+    for b in ["caddy-acme", "pg-backups"] :
+    "Allow service objectstorage-${var.region} to manage object-family in compartment main where target.bucket.name='${b}'"
+  ]
+}
+
+# Both buckets churn (ACME locks, WAL), so old versions must expire or they eat
+# the 20 GB Always Free allowance.
+resource "oci_objectstorage_object_lifecycle_policy" "expire_old_versions" {
+  for_each = {
+    caddy-acme = oci_objectstorage_bucket.caddy_acme.name
+    pg-backups = oci_objectstorage_bucket.pg_backups.name
+  }
+  namespace = data.oci_objectstorage_namespace.export_namespace.namespace
+  bucket    = each.value
+
+  rules {
+    name        = "expire-old-versions"
+    action      = "DELETE"
+    target      = "previous-object-versions"
+    time_amount = 14
+    time_unit   = "DAYS"
+    is_enabled  = true
+  }
+
+  depends_on = [oci_identity_policy.objectstorage_lifecycle]
 }
 
 resource "oci_objectstorage_bucket" "export_vault-storage" {

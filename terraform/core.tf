@@ -246,20 +246,6 @@ resource "oci_core_default_security_list" "export_nebula-public" {
     #udp_options = <<Optional value not found in discovery>>
   }
   ingress_security_rules {
-    description = "SSH from home IP"
-    #icmp_options = <<Optional value not found in discovery>>
-    protocol    = "6"
-    source      = var.home_ip_cidr
-    source_type = "CIDR_BLOCK"
-    stateless   = "false"
-    tcp_options {
-      max = "22"
-      min = "22"
-      #source_port_range = <<Optional value not found in discovery>>
-    }
-    #udp_options = <<Optional value not found in discovery>>
-  }
-  ingress_security_rules {
     description = "HTTP"
     #icmp_options = <<Optional value not found in discovery>>
     protocol    = "6"
@@ -286,34 +272,6 @@ resource "oci_core_default_security_list" "export_nebula-public" {
       #source_port_range = <<Optional value not found in discovery>>
     }
     #udp_options = <<Optional value not found in discovery>>
-  }
-  ingress_security_rules {
-    description = "Plex"
-    #icmp_options = <<Optional value not found in discovery>>
-    protocol    = "6"
-    source      = "0.0.0.0/0"
-    source_type = "CIDR_BLOCK"
-    stateless   = "false"
-    tcp_options {
-      max = "32400"
-      min = "32400"
-      #source_port_range = <<Optional value not found in discovery>>
-    }
-    #udp_options = <<Optional value not found in discovery>>
-  }
-  ingress_security_rules {
-    description = "WireGuard"
-    #icmp_options = <<Optional value not found in discovery>>
-    protocol    = "17"
-    source      = "0.0.0.0/0"
-    source_type = "CIDR_BLOCK"
-    stateless   = "false"
-    #tcp_options = <<Optional value not found in discovery>>
-    udp_options {
-      max = "51820"
-      min = "51820"
-      #source_port_range = <<Optional value not found in discovery>>
-    }
   }
   manage_default_resource_id = "ocid1.securitylist.oc1.ap-sydney-1.aaaaaaaasjcn3v53u7bsh63nzzuo4zl7jgv25pcx2ziamb6e2rvnyrbjicvq"
 

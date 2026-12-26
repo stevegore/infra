@@ -25,16 +25,19 @@ resource "oci_identity_policy" "export_vault-kms-objectstorage-policy" {
     "Oracle-Tags.CreatedBy" = "oracleidentitycloudservice/steve.j.gore@gmail.com"
     "Oracle-Tags.CreatedOn" = "2026-01-28T09:52:07.254Z"
   }
-  description = "Allow vault-instances to use KMS, Object Storage, and File Storage"
+  description = "Allow the OKE workers (Vault) to use the unseal key and the vault-storage bucket, nothing else"
   freeform_tags = {
   }
   name = "vault-kms-objectstorage-policy"
   statements = [
-    "Allow dynamic-group vault-instances to use keys in compartment main",
+    # Every pod on a worker that can reach instance metadata inherits these
+    # grants (BASIC_CLUSTER has no workload identity), so they name the one key
+    # and one bucket Vault uses. Cilium also blocks metadata for app pods:
+    # cilium/templates/deny-instance-metadata.yaml. Caddy and CNPG have their own
+    # users in service-users.tf; the FSS CSI driver uses the cluster principal.
+    "Allow dynamic-group vault-instances to use keys in compartment main where target.key.id='${oci_kms_key.export_vault-auto-unseal.id}'",
     "Allow dynamic-group vault-instances to manage objects in compartment main where target.bucket.name='vault-storage'",
-    "Allow dynamic-group vault-instances to manage objects in compartment main where target.bucket.name='caddy-acme'",
-    "Allow dynamic-group vault-instances to read buckets in compartment main",
-    "Allow dynamic-group vault-instances to manage file-family in compartment main",
+    "Allow dynamic-group vault-instances to read buckets in compartment main where target.bucket.name='vault-storage'",
   ]
 }
 
