@@ -56,15 +56,17 @@ spec:
               mountPath: /config
               readOnly: true
           readinessProbe:
-            httpGet:
-              path: /health
-              port: http
+            # exec, because kubelet HTTP probes are dropped by the default-deny policy.
+            exec:
+              command: ["curl", "-fsS", "-m", "4", "-o", "/dev/null", "http://127.0.0.1:5000/health"]
+            timeoutSeconds: 5
             initialDelaySeconds: 5
             periodSeconds: 10
           livenessProbe:
-            httpGet:
-              path: /health
-              port: http
+            # exec, because kubelet HTTP probes are dropped by the default-deny policy.
+            exec:
+              command: ["curl", "-fsS", "-m", "4", "-o", "/dev/null", "http://127.0.0.1:5000/health"]
+            timeoutSeconds: 5
             initialDelaySeconds: 15
             periodSeconds: 30
           resources:

@@ -78,9 +78,10 @@ spec:
               mountPath: /credentials
               readOnly: true
           readinessProbe:
-            httpGet:
-              path: /status
-              port: http
+            # exec, because kubelet HTTP probes are dropped by the default-deny policy.
+            exec:
+              command: ["python3", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8080/status', timeout=4)"]
+            timeoutSeconds: 5
             initialDelaySeconds: 5
             periodSeconds: 10
           resources:

@@ -79,21 +79,17 @@ spec:
           # while the v1.13.2 ReplicaSet kept serving -- from v2.1.2 (2026-08)
           # to v2.4.0 unnoticed, because the old pods stayed green.
           readinessProbe:
-            httpGet:
-              path: /
-              port: http
-              httpHeaders:
-                - name: Host
-                  value: {{ first .Values.allowedHosts | quote }}
+            # exec, because kubelet HTTP probes are dropped by the default-deny policy.
+            exec:
+              command: ["wget", "-q", "-T", "4", "-O", "/dev/null", "--header", "Host: {{ first .Values.allowedHosts }}", "http://127.0.0.1:3000/"]
+            timeoutSeconds: 5
             initialDelaySeconds: 5
             periodSeconds: 10
           livenessProbe:
-            httpGet:
-              path: /
-              port: http
-              httpHeaders:
-                - name: Host
-                  value: {{ first .Values.allowedHosts | quote }}
+            # exec, because kubelet HTTP probes are dropped by the default-deny policy.
+            exec:
+              command: ["wget", "-q", "-T", "4", "-O", "/dev/null", "--header", "Host: {{ first .Values.allowedHosts }}", "http://127.0.0.1:3000/"]
+            timeoutSeconds: 5
             initialDelaySeconds: 30
             periodSeconds: 30
           resources:
