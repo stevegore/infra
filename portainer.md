@@ -955,7 +955,7 @@ PHOTOPRISM_INIT=ffmpeg
 
 ### huggin
 
-**Status:** Running  
+**Status:** Stopped on purpose, 2026-12-26 (no longer wanted; `huginn.stevegore.au` removed). The `huggin_mysqldata` volume is kept. Redeploying the stack starts it again.  
 **Stack ID:** 68  
 **Project Path:** `/data/compose/68`  
 **Compose Version:** v2  
@@ -2115,9 +2115,7 @@ bash ~/code/infra/scripts/vw-mysql-to-sqlite.sh
 | ----- | --------------------- | --------------------------------- | -------- |
 | 2283  | Immich                | immich-immich-server-1            | TCP      |
 | 2342  | PhotoPrism            | photoprism-photoprism-1           | TCP      |
-| 3000  | Huginn                | huggin-web-1                      | TCP      |
 | 3005  | Plex Companion        | plex                              | TCP      |
-| 3011  | phpMyAdmin (loopback)  | huggin-mysqladmin-1               | TCP      |
 | 3012  | Vaultwarden WebSocket | bitwarden                         | TCP      |
 | 3307  | HA MariaDB            | homeassistant-db (127.0.0.1 only) | TCP      |
 | ~~4357~~ | ~~HA Observer~~     | *(removed — port free)*           | —        |

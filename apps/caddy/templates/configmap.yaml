@@ -315,13 +315,6 @@ data:
       import defaults
     }
 
-    huginn.stevegore.au {
-      reverse_proxy /outpost.goauthentik.io/* authentik-server.authentik.svc.cluster.local:80
-      import authentik
-      reverse_proxy pico:3000
-      import defaults
-    }
-
     # Stirling PDF has no login of its own (DOCKER_ENABLE_SECURITY=false) and
     # runs LibreOffice/URL fetches on whatever it is sent: never publish ungated.
     pdf.stevegore.au {

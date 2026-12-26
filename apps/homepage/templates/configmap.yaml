@@ -129,10 +129,6 @@ data:
             icon: hashicorp-vault.png
 
     - Automation:
-        - Huginn:
-            href: https://huginn.stevegore.au
-            description: Workflow Automation
-            icon: huginn.png
         - Home Assistant:
             href: https://hass.stevegore.au
             description: Smart Home Automations

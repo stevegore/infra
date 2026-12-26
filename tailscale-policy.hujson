@@ -33,14 +33,14 @@
 		{ "action": "accept", "src": ["tag:pentest"], "dst": ["pico:*"] },
 
 		// Same port lists as `pico-for-*` in apps/network-policies/values.yaml.
-		{ "action": "accept", "src": ["tag:egress-caddy"],     "dst": ["pico:8123,8111,32400,2283,9000,3000,8083,8001,8090"] },
+		{ "action": "accept", "src": ["tag:egress-caddy"],     "dst": ["pico:8123,8111,32400,2283,9000,8083,8001,8090"] },
 		{ "action": "accept", "src": ["tag:egress-homepage"],  "dst": ["pico:9000"] },
 		{ "action": "accept", "src": ["tag:egress-messenger"], "dst": ["pico:1080"] },
-		{ "action": "accept", "src": ["tag:egress-kuma"],      "dst": ["pico:22,8123,8111,32400,2283,9000,3000,8083,7878,8989,9117,9092,8200,8082,8080,8001"] },
+		{ "action": "accept", "src": ["tag:egress-kuma"],      "dst": ["pico:22,8123,8111,32400,2283,9000,8083,7878,8989,9117,9092,8200,8082,8080,8001"] },
 
 		// Transitional: the proxies still share the operator's tag. Delete once
 		// each `pico` Service carries its own tailscale.com/tags annotation.
-		{ "action": "accept", "src": ["tag:k8s-operator"], "dst": ["pico:22,1080,8123,8111,32400,2283,9000,3000,8083,7878,8989,9117,9092,8200,8082,8080,8001,8090"] },
+		{ "action": "accept", "src": ["tag:k8s-operator"], "dst": ["pico:22,1080,8123,8111,32400,2283,9000,8083,7878,8989,9117,9092,8200,8082,8080,8001,8090"] },
 	],
 
 	"tests": [

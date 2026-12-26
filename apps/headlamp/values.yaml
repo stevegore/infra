@@ -56,6 +56,10 @@ headlamp:
 
   serviceAccount:
     create: true
+  # The chart binds cluster-admin by default. templates/rbac.yaml grants
+  # read-only access instead, without Secrets.
+  clusterRoleBinding:
+    create: false
 
   service:
     type: ClusterIP

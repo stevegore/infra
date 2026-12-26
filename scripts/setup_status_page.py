@@ -55,10 +55,6 @@ GROUPS = [
         "Stats",
         "Uptime Kuma",
     ]),
-    ("Agents", [
-        "Huginn",
-        "Huginn (direct)",
-    ]),
     ("Photos", [
         "Immich",
         "Immich (direct)",

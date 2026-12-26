@@ -82,6 +82,8 @@ NOTIFICATION_NAME = "Pushover"
 DECONZ_PUSH_TOKEN = os.environ.get("DECONZ_PUSH_TOKEN")
 
 retired_monitor_names = {
+    "Huginn",
+    "Huginn (direct)",
     # No longer published on pico's LAN/tailnet address (2026-12-26 audit).
     "FlareSolverr",
     "phpMyAdmin",
@@ -109,7 +111,6 @@ monitors = [
     {"name": "Home Assistant (CF Tunnel)", "type": "http", "kwargs": {"url": "https://hass2.stevegore.au/",                   "maxredirects": 5,  "accepted_statuscodes_json": ACCEPT_OK_REDIR}, "tags": ["public"],           "aliases": ["hass2.stevegore.au"]},
     {"name": "Immich",                     "type": "keyword", "kwargs": {"url": "https://photos.stevegore.au/api/server/ping",   "maxredirects": 0,  "accepted_statuscodes_json": ACCEPT_OK,        "keyword": "pong"},            "tags": ["public", "photos"], "aliases": ["photos.stevegore.au", "immich.stevegore.au"]},
     {"name": "Plex",                       "type": "http", "kwargs": {"url": "https://plex.stevegore.au/identity",            "maxredirects": 0,  "accepted_statuscodes_json": ACCEPT_OK},       "tags": ["public", "media"],  "aliases": ["plex.stevegore.au"]},
-    {"name": "Huginn",                     "type": "http", "kwargs": {"url": "https://huginn.stevegore.au/",                  "maxredirects": 0,  "accepted_statuscodes_json": ACCEPT_302},       "tags": ["public"],           "aliases": ["huginn.stevegore.au"]},
     {"name": "Portainer",                  "type": "http", "kwargs": {"url": "https://port.stevegore.au/",                    "maxredirects": 0,  "accepted_statuscodes_json": ACCEPT_302},       "tags": ["public", "infra"],  "aliases": ["port.stevegore.au"]},
     {"name": "Strava Service",             "type": "http", "kwargs": {"url": "https://strava.stevegore.au/",                  "maxredirects": 5,  "accepted_statuscodes_json": ACCEPT_OK_REDIR}, "tags": ["public"],           "aliases": ["strava.stevegore.au"]},
     {"name": "Vaultwarden",                "type": "http", "kwargs": {"url": "https://bw.stevegore.au/alive",                 "maxredirects": 0,  "accepted_statuscodes_json": ACCEPT_OK},       "tags": ["public"],           "aliases": ["bw.stevegore.au"]},
@@ -171,7 +172,6 @@ monitors = [
     {"name": "Stirling PDF (direct)","type":"http", "kwargs": {"url": "http://pico:8083/",                     "maxredirects": 5, "accepted_statuscodes_json": ACCEPT_OK},       "tags": ["internal"]},
     {"name": "StravaBot",           "type": "port", "kwargs": {"hostname": "pico", "port": 8082},                                                                                "tags": ["internal"]},
     {"name": "Immich (direct)",     "type": "keyword", "kwargs": {"url": "http://pico:2283/api/server/ping",      "maxredirects": 0, "accepted_statuscodes_json": ACCEPT_OK,        "keyword": "pong"}, "tags": ["internal", "photos"], "aliases": ["Immich (local)"]},
-    {"name": "Huginn (direct)",     "type": "http", "kwargs": {"url": "http://pico:3000/",                     "maxredirects": 5, "accepted_statuscodes_json": ACCEPT_OK},       "tags": ["internal"],           "aliases": ["Huginn (local)"]},
     {"name": "Homepage (direct)",   "type": "http", "kwargs": {"url": "http://pico:8080/",                     "maxredirects": 0, "accepted_statuscodes_json": ACCEPT_OK},       "tags": ["internal", "infra"],  "aliases": ["Homepage (local)"]},
     {"name": "NuraSpace",           "type": "http", "kwargs": {"url": "http://pico:8111/",                     "maxredirects": 5, "accepted_statuscodes_json": ACCEPT_OK_REDIR}, "tags": ["internal"]},
     {"name": "Portainer (direct)",  "type": "http", "kwargs": {"url": "http://pico:9000/",                     "maxredirects": 5, "accepted_statuscodes_json": ACCEPT_OK_REDIR}, "tags": ["internal", "infra"],  "aliases": ["Portainer (local)"]},

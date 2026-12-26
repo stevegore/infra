@@ -51,7 +51,6 @@ pico:
     - { name: plex,         port: 32400 }
     - { name: immich,       port: 2283  }
     - { name: portainer,    port: 9000  }
-    - { name: huginn,       port: 3000  }
     - { name: pdf,          port: 8083  }
     - { name: radarr,       port: 7878  }
     - { name: sonarr,       port: 8989  }

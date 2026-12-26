@@ -135,7 +135,7 @@ handled by **Authentik** (`apps/authentik`, namespace `authentik`), not Caddy:
   forward-auth outpost). Login federates to **GitHub** (OAuth App), restricted to
   Steve's GitHub identity by an expression policy on the `stevegore` application.
 - Gated vhosts (`homepage`, `headlamp`, `desk`, `gym`, `markets`, `adminer`,
-  `port`, `huginn`, `pdf`, `stats`, `uptime` except `/api/push/*`, and `bw` `/admin`) use Caddy's
+  `port`, `pdf`, `stats`, `uptime` except `/api/push/*`, and `bw` `/admin`) use Caddy's
   built-in `forward_auth` to the embedded outpost (`/outpost.goauthentik.io/`),
   defined by the `(authentik)` snippet in `apps/caddy`'s Caddyfile.
 - Caddy is now **stateless** w.r.t. auth (Authentik holds all session/OAuth
@@ -236,7 +236,6 @@ error log, with clients silently failing to see each other's vault changes.
 | photos.stevegore.au        | 2283      | —        | Immich photo library (primary) |
 | immich.stevegore.au        | 2283      | —        | Immich (alias)                 |
 | port.stevegore.au   | 9000      | —        | Portainer, behind Authentik    |
-| huginn.stevegore.au | 3000      | —        | Huginn, behind Authentik       |
 | pdf.stevegore.au    | 8083      | —        | Stirling PDF, behind Authentik (it has no login of its own) |
 | strava.stevegore.au | 8180      | —        | Stravakeeper (OKE, strava-keeper ns) |
 | stats.stevegore.au  | 8001      | —        | Stats server, behind Authentik; Homepage reads `pico:8001` directly (`scripts/STATS_SERVER.md`) |

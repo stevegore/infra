@@ -25,6 +25,22 @@ old=$(oci iam customer-secret-key list --user-id "$uid" --query 'data[].id' --ra
 
 # `patch` keeps any other fields. Values go over stdin, never argv.
 new=$(oci iam customer-secret-key create --user-id "$uid" --display-name "$name-$(date +%Y%m%d)")
+
+# Prove it before anything depends on it. New keys take a little while to work.
+host="$(oci os ns get --query data --raw-output).compat.objectstorage.ap-sydney-1.oraclecloud.com"
+probe() {
+  jq -r '"user = \"" + .data.id + ":" + .data.key + "\""' <<<"$new" |
+    curl -s -m 15 -o /dev/null -w '%{http_code}' -K - --aws-sigv4 'aws:amz:ap-sydney-1:s3' \
+      "https://$host/$1?list-type=2&max-keys=1"
+}
+# Two minutes for one key, over five for another (2026-12-26).
+for _ in $(seq 15); do sleep 60; code=$(probe "$name"); [[ $code == 200 ]] && break; done
+other=$(probe vault-storage)
+echo "own bucket: $code, vault-storage: $other"
+if [[ $code != 200 || $other == 200 ]]; then
+  echo "not storing this key; delete it: $(jq -r .data.id <<<"$new" | cut -c1-8)... on svc-$name" >&2; exit 1
+fi
+
 jq '{access_key: .data.id, secret_key: .data.key, customer_secret_key_id: .data.id}' <<<"$new" | vault kv patch "$path" - >/dev/null
 echo "stored a new key in $path: $(jq -r .data.id <<<"$new" | cut -c1-8)..."
 echo "earlier keys on svc-$name, delete once the new one is in use:"
