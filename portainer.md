@@ -360,6 +360,7 @@ networks:
 ```
 
 **Purpose:** Media automation - Sonarr for TV shows, Radarr for movies, Jackett for torrent indexing, FlareSolverr for Cloudflare bypass  
+**Jackett login:** password in Vault `kv/homelab/jackett`  
 **Ports:** 7878 (Radarr), 8989 (Sonarr), 9117 (Jackett). FlareSolverr is not published  
 **Network:** Uses external `transmission_net` to communicate with Transmission VPN container  
 **Storage:** Radarr accesses `/srv/movies`, Sonarr accesses `/srv/tv`, both share `/var/lib/transmission` for download access  
@@ -1646,6 +1647,7 @@ services:
 
 **Purpose:** Application dashboard with Docker widget integration.  
 **Ports:** 8080 → 3000  
+**LAN:** closed. `pico-lan-guard` keeps 8080, 8111 (NuraSpace) and 8001 (stats) tailnet-only, because they have no login.  
 **Domain:** `homepage.stevegore.au` (via Caddy → 10.20.30.1:8080, behind GitHub OAuth `adminonly`)  
 **Storage:**
 

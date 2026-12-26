@@ -1,0 +1,54 @@
+// Tailnet policy for the homelab. Tailscale does not read this file: paste it at
+// https://login.tailscale.com/admin/acls/file. Saving runs the tests at the
+// bottom and is refused if one fails.
+//
+// Merge, don't blindly replace: carry over anything in the live policy that is
+// missing here (an `ssh` or `nodeAttrs` section, for example).
+{
+	"tagOwners": {
+		"tag:k8s-operator":     ["autogroup:admin"],
+		// One tag per egress proxy (Services named `pico` in apps/*).
+		"tag:egress-caddy":     ["autogroup:admin", "tag:k8s-operator"],
+		"tag:egress-homepage":  ["autogroup:admin", "tag:k8s-operator"],
+		"tag:egress-messenger": ["autogroup:admin", "tag:k8s-operator"],
+		"tag:egress-kuma":      ["autogroup:admin", "tag:k8s-operator"],
+		// The Artex scanner VM.
+		"tag:pentest":          ["autogroup:admin"],
+	},
+
+	"hosts": {
+		"pico":      "100.98.212.71",
+		"macbook":   "100.64.207.63",
+		"oke-nodes": "10.0.1.0/24",
+	},
+
+	// Lets a rebuilt cluster re-approve its own MySQL route.
+	"autoApprovers": { "routes": { "10.0.1.0/24": ["tag:k8s-operator"] } },
+
+	"acls": [
+		// Your own devices, pico included, reach everything.
+		{ "action": "accept", "src": ["autogroup:member"], "dst": ["*:*"] },
+
+		// The scanner reaches pico and nothing else on the tailnet.
+		{ "action": "accept", "src": ["tag:pentest"], "dst": ["pico:*"] },
+
+		// Same port lists as `pico-for-*` in apps/network-policies/values.yaml.
+		{ "action": "accept", "src": ["tag:egress-caddy"],     "dst": ["pico:8123,8111,32400,2283,9000,3000,8083,8001,8090"] },
+		{ "action": "accept", "src": ["tag:egress-homepage"],  "dst": ["pico:9000"] },
+		{ "action": "accept", "src": ["tag:egress-messenger"], "dst": ["pico:1080"] },
+		{ "action": "accept", "src": ["tag:egress-kuma"],      "dst": ["pico:22,8123,8111,32400,2283,9000,3000,8083,7878,8989,9117,9092,8200,8082,8080,8001"] },
+
+		// Transitional: the proxies still share the operator's tag. Delete once
+		// each `pico` Service carries its own tailscale.com/tags annotation.
+		{ "action": "accept", "src": ["tag:k8s-operator"], "dst": ["pico:22,1080,8123,8111,32400,2283,9000,3000,8083,7878,8989,9117,9092,8200,8082,8080,8001,8090"] },
+	],
+
+	"tests": [
+		{ "src": "tag:pentest",          "accept": ["pico:22", "pico:8123"], "deny": ["macbook:22", "oke-nodes:3306"] },
+		{ "src": "tag:egress-caddy",     "accept": ["pico:8123", "pico:32400"], "deny": ["pico:22", "macbook:22"] },
+		{ "src": "tag:egress-homepage",  "accept": ["pico:9000"], "deny": ["pico:8123"] },
+		{ "src": "tag:egress-messenger", "accept": ["pico:1080"], "deny": ["pico:9000"] },
+		{ "src": "tag:egress-kuma",      "accept": ["pico:22", "pico:8001"], "deny": ["pico:1080"] },
+		{ "src": "tag:k8s-operator",     "accept": ["pico:8123"], "deny": ["macbook:22"] },
+	],
+}

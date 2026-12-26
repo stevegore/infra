@@ -483,6 +483,8 @@ separately, as the canary does. `bootstrap/argocd-init.sh` preserves ArgoCD's
 upstream policies but rewrites its affected probes to call the same localhost
 health endpoints from inside each container.
 
+Every app namespace is default-deny: see [network-policies.md](network-policies.md).
+
 The first workload policy is the `apps/ttyd` CiliumNetworkPolicy guarding the
 public shell: ingress only from the Caddy pods on :8788, egress only to the
 public internet (`toCIDRSet 0.0.0.0/0` minus `denyCidrs` — RFC1918, link-local
