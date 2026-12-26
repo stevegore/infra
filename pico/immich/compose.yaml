@@ -45,7 +45,7 @@ services:
       test: redis-cli ping || exit 1
 
   immich-database:
-    image: ghcr.io/immich-app/postgres:16-vectorchord1.5.0@sha256:fc1eaea6a72e65e02937abe37e4eb6455909b644ef4f0a52fa4855bb58d7bd64
+    image: ghcr.io/immich-app/postgres:19-vectorchord1.5.0@sha256:a1c18549fff597b92a7b7dbe25aac3f0a284195b2ca49d89a5fb15a1a226e0c3
     container_name: immich-immich-database-1
     restart: unless-stopped
     shm_size: 128mb   # upstream default; parallel vacuum of the vector tables needs >64mb
