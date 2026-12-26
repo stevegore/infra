@@ -244,7 +244,7 @@ VSO syncs Vault secrets to native Kubernetes Secrets, eliminating the need for s
 vault-secrets-operator:
   defaultVaultConnection:
     enabled: true
-    address: "http://vault.vault.svc.cluster.local:8200"
+    address: "https://vault-tls.vault.svc.cluster.local:8200"
     skipTLSVerify: true
 ```
 

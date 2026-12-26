@@ -22,6 +22,9 @@ vault:
     # merged 2026-10-28 while 2.1.1 kept running). Standalone with OCI KMS
     # auto-unseal, so a rolling restart needs no manual unseal.
     updateStrategyType: "RollingUpdate"
+    # Without this a change to `standalone.config` below only updates the
+    # ConfigMap, and Vault keeps running the old one.
+    includeConfigAnnotation: true
 
     # No IPC_LOCK / mlock override here, deliberately. `standalone.config` below
     # omits disable_mlock, so the chart appends `disable_mlock = true` for us
