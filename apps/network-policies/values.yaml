@@ -1,0 +1,70 @@
+# Who may talk to whom. A namespace listed under `policies` is default-deny in
+# both directions; only what its entry says is allowed. See network-policies.md.
+#
+# ingress:
+#   from + ports   pods in those namespaces, on those ports
+#   kubelet        HTTP probes. The kubelet's probes arrive from the node's
+#                  bridge address and count as CIDR traffic, not as "host".
+#                  Prefer an exec probe; use this only when the image has no
+#                  shell tool or the probe belongs to a vendored chart.
+#   apiserver      webhooks and aggregated APIs, called by the control plane
+#   public         anyone, including the internet
+#   icmpFrom       ping
+# egress:          pods and DNS are always allowed out, because the receiving
+#                  namespace's ingress rule decides. Private addresses are not
+#                  part of `internet`; the flags below open them one by one.
+#   unrestricted   write no egress rule at all
+podCidr: 10.244.0.0/16
+controlPlaneCidr: 10.0.0.0/16
+mysqlHost: 10.0.1.51/32
+
+policies:
+  # --- wave 1
+  - namespace: adminer
+    ingress: [{ from: [caddy, uptime-kuma], ports: [8080] }]
+    egress: { mysql: true }
+  - namespace: garmin-mcp
+    ingress: [{ from: [caddy, uptime-kuma], ports: [8080] }]
+    egress: { internet: true }
+  - namespace: gokapi
+    ingress: [{ from: [caddy], ports: [53842] }]
+    egress: { internet: true }
+  - namespace: gym-booker
+    ingress: [{ from: [caddy, uptime-kuma], ports: [5000] }]
+    egress: { internet: true, mysql: true }
+  - namespace: headlamp
+    ingress:
+      - { from: [caddy, uptime-kuma], ports: [4466] }
+      - { kubelet: true, ports: [4466] }
+    egress: { apiserver: true }
+  - namespace: markets-primer
+    ingress: [{ from: [caddy, uptime-kuma], ports: [8080] }]
+    egress: {}
+  - namespace: strava-keeper
+    ingress: [{ from: [caddy], ports: [8180] }]
+    egress: { internet: true, mysql: true }
+
+# Pod Security Admission. `enforce` rejects new pods below the level.
+# ttyd (NET_ADMIN init container) and tailscale-operator (privileged proxies)
+# can't meet baseline, so they only warn.
+podSecurity:
+  restricted: [argocd, cloudnative-pg, databases, markets-primer, metrics-server, oci-fss, vault-kv-export]
+  baseline:
+    - adminer
+    - authentik
+    - caddy
+    - email-mcp
+    - garmin-mcp
+    - gokapi
+    - gym-booker
+    - headlamp
+    - homepage
+    - messenger-mcp
+    - schoolbytes-mcp
+    - strava-keeper
+    - uptime-kuma
+    - vault
+    - vault-secrets-operator
+    - vaultwarden
+    - whatsapp-mcp
+  warnOnly: [tailscale-operator, ttyd]

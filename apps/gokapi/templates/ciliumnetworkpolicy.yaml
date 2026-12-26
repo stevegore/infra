@@ -11,8 +11,7 @@
 # limits it to the Caddy pods, which strip that header from client requests
 # before forward_auth re-adds the real one.
 #
-# Egress is intentionally unrestricted: Gokapi needs DNS and, if the S3 storage
-# backend is ever enabled, outbound HTTPS to Object Storage.
+# Egress is set by apps/network-policies.
 #
 # NOTE: because this policy selects the pod, kubelet HTTP probes would be seen
 # as CIDR traffic and dropped — deployment.yaml uses exec probes for exactly
@@ -39,8 +38,4 @@ spec:
         - ports:
             - port: {{ .Values.service.port | quote }}
               protocol: TCP
-  egress:
-    - toEntities:
-        - world
-        - cluster
 {{- end }}

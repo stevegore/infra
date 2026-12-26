@@ -1,0 +1,93 @@
+{{- range $p := .Values.policies }}
+{{- $e := $p.egress | default dict }}
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: {{ $p.name | default "default-deny" }}
+  namespace: {{ $p.namespace }}
+spec:
+  endpointSelector:
+    {{- if $p.selector }}
+    matchLabels:
+      {{- range $k, $v := $p.selector }}
+      {{ $k }}: {{ $v | quote }}
+      {{- end }}
+    {{- else }}
+    matchLabels: {}
+    {{- end }}
+  ingress:
+    {{- range $r := $p.ingress }}
+    {{- if $r.icmpFrom }}
+    - fromEndpoints:
+        {{- range $r.icmpFrom }}
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: {{ . }}
+        {{- end }}
+      icmps:
+        - fields:
+            - type: 8
+              family: IPv4
+    {{- else }}
+    {{- if $r.kubelet }}
+    - fromCIDR:
+        - {{ $.Values.podCidr }}
+    {{- else if $r.apiserver }}
+    - fromEntities: [kube-apiserver, host, remote-node]
+      {{- include "np.ports" $r.ports | nindent 6 }}
+    - fromCIDR:
+        - {{ $.Values.podCidr }}
+        - {{ $.Values.controlPlaneCidr }}
+    {{- else if $r.public }}
+    - fromEntities: [world, cluster]
+    {{- else }}
+    - fromEndpoints:
+        {{- range required (printf "%s: rule without a source" $p.namespace) $r.from }}
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: {{ . }}
+        {{- end }}
+    {{- end }}
+      {{- include "np.ports" (required (printf "%s: rule without ports" $p.namespace) $r.ports) | nindent 6 }}
+    {{- end }}
+    {{- else }}
+    # Matches nothing, so nothing may connect in.
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: none
+    {{- end }}
+  {{- if not $e.unrestricted }}
+  egress:
+    - toEndpoints:
+        - matchExpressions:
+            - key: k8s:io.kubernetes.pod.namespace
+              operator: Exists
+    {{- if $e.internet }}
+    - toCIDRSet:
+        - cidr: 0.0.0.0/0
+          except:
+            - 10.0.0.0/8
+            - 100.64.0.0/10
+            - 169.254.0.0/16
+            - 172.16.0.0/12
+            - 192.168.0.0/16
+    {{- end }}
+    {{- if $e.mysql }}
+    - toCIDR:
+        - {{ $.Values.mysqlHost }}
+      {{- include "np.ports" (list 3306) | nindent 6 }}
+    {{- end }}
+    {{- if $e.apiserver }}
+    - toEntities: [kube-apiserver]
+      {{- include "np.ports" (list 6443) | nindent 6 }}
+    {{- end }}
+    {{- if $e.kubelets }}
+    - toEntities: [host, remote-node]
+      {{- include "np.ports" (list 10250) | nindent 6 }}
+    {{- end }}
+    {{- if $e.instanceMetadata }}
+    - toCIDR:
+        - 169.254.169.254/32
+      {{- include "np.ports" (list 80) | nindent 6 }}
+    {{- end }}
+  {{- end }}
+{{- end }}

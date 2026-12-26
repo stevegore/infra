@@ -1,0 +1,18 @@
+{{- /* Only labels. The namespaces belong to their apps, so ArgoCD must never
+       delete one because this chart went away or dropped it from a list. */ -}}
+{{- $levels := dict }}
+{{- range .Values.podSecurity.restricted }}{{ $_ := set $levels . "restricted" }}{{ end }}
+{{- range .Values.podSecurity.baseline }}{{ $_ := set $levels . "baseline" }}{{ end }}
+{{- range .Values.podSecurity.warnOnly }}{{ $_ := set $levels . "privileged" }}{{ end }}
+{{- range $ns, $level := $levels }}
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: {{ $ns }}
+  annotations:
+    argocd.argoproj.io/sync-options: Prune=false,Delete=false
+  labels:
+    pod-security.kubernetes.io/enforce: {{ $level }}
+    pod-security.kubernetes.io/warn: {{ if eq $level "privileged" }}baseline{{ else }}restricted{{ end }}
+{{- end }}
