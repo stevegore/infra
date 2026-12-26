@@ -13,7 +13,7 @@ services:
       - mysqldata:/var/lib/mysql
 
   web:
-    image: ghcr.io/huginn/huginn-single-process@sha256:3b338d30276d5a35f9ac94fe0ee3f65d24f045bf8b74a96ac1f4d5a06c55cd8d
+    image: ghcr.io/huginn/huginn-single-process@sha256:bbbfd36fe2c9380d47c468929a0fb0cac82539a86c55a23ab35fae9254602f18
     restart: always
     ports:
       - "3000:3000"
@@ -31,7 +31,7 @@ services:
       - /etc/localtime:/etc/localtime:ro
 
   threaded:
-    image: ghcr.io/huginn/huginn-single-process@sha256:3b338d30276d5a35f9ac94fe0ee3f65d24f045bf8b74a96ac1f4d5a06c55cd8d
+    image: ghcr.io/huginn/huginn-single-process@sha256:bbbfd36fe2c9380d47c468929a0fb0cac82539a86c55a23ab35fae9254602f18
     command: /scripts/init bin/threaded.rb
     restart: always
     environment:
