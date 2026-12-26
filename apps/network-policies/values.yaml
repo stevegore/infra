@@ -43,6 +43,31 @@ policies:
   - namespace: strava-keeper
     ingress: [{ from: [caddy], ports: [8180] }]
     egress: { internet: true, mysql: true }
+  # --- wave 2
+  - namespace: email-mcp
+    ingress:
+      - { from: [caddy, uptime-kuma], ports: [8080] }
+      - { kubelet: true, ports: [8080] }
+    egress: { internet: true }
+  - namespace: messenger-mcp
+    ingress:
+      - { from: [caddy, uptime-kuma], ports: [8080] }
+      - { kubelet: true, ports: [8080] }
+    egress: { internet: true }
+  - namespace: whatsapp-mcp
+    ingress:
+      - { from: [caddy, uptime-kuma], ports: [8080] }
+      - { kubelet: true, ports: [8080] }
+    egress: { internet: true }
+  - namespace: schoolbytes-mcp
+    ingress: [{ from: [caddy, uptime-kuma], ports: [8080] }]
+    egress: { internet: true }
+  - namespace: homepage
+    ingress: [{ from: [caddy, uptime-kuma], ports: [3000] }]
+    egress: { internet: true, apiserver: true }
+  - namespace: uptime-kuma
+    ingress: [{ from: [caddy, homepage], ports: [3001] }]
+    egress: { internet: true, mysql: true }
 
 # Pod Security Admission. `enforce` rejects new pods below the level.
 # ttyd (NET_ADMIN init container) and tailscale-operator (privileged proxies)
