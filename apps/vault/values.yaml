@@ -15,7 +15,7 @@ vault:
     # Pin the tag too so we don't drift on each chart reload.
     image:
       repository: "docker.io/hashicorp/vault"
-      tag: "2.2.2"
+      tag: "2.2.3"
 
     # The chart defaults to OnDelete, which only changes the pod template: a
     # merged tag bump sat undeployed until vault-0 happened to restart (2.2.1
@@ -142,7 +142,7 @@ vault:
     extraInitContainers:
       # The FSS CSI driver ignores fsGroup, so hand the export to Vault's uid.
       - name: audit-archive-owner
-        image: docker.io/hashicorp/vault:2.2.2
+        image: docker.io/hashicorp/vault:2.2.3
         command: ["/bin/sh", "-ec", "chown 100:1000 /archive && chmod 0700 /archive"]
         securityContext:
           runAsUser: 0
@@ -157,7 +157,7 @@ vault:
 
     extraContainers:
       - name: audit-archiver
-        image: docker.io/hashicorp/vault:2.2.2
+        image: docker.io/hashicorp/vault:2.2.3
         command: ["/bin/sh", "-uc"]
         args:
           - |
