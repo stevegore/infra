@@ -69,6 +69,20 @@ vault:
           x_forwarded_for_hop_skips              = 0
         }
         
+        # Encrypted listener for every client outside this pod. The certificate
+        # comes from scripts/provision-vault-tls.sh.
+        listener "tcp" {
+          address         = "[::]:8210"
+          cluster_address = "[::]:8211"
+          tls_cert_file   = "/vault/tls/tls.crt"
+          tls_key_file    = "/vault/tls/tls.key"
+          tls_min_version = "tls12"
+          x_forwarded_for_authorized_addrs       = "127.0.0.0/8,10.0.0.0/8"
+          x_forwarded_for_reject_not_authorized  = false
+          x_forwarded_for_reject_not_present     = false
+          x_forwarded_for_hop_skips              = 0
+        }
+
         storage "oci" {
           namespace_name = "sdajdczqv0qo"
           bucket_name = "vault-storage"
@@ -104,9 +118,88 @@ vault:
     dataStorage:
       enabled: false
 
-    # Audit logs storage
+    # Audit log. The chart's auditStorage wants a block volume, and all 200 GB
+    # of the free allowance is used. Writing straight to NFS (oci-fss) would let
+    # a hung mount block every Vault request, because Vault refuses to answer
+    # what it can't audit. So Vault writes to node-local storage and the
+    # audit-archiver sidecar moves it to oci-fss every hour.
+    #
+    # The device itself is Vault state, enabled once:
+    #   vault audit enable file file_path=/vault/audit/audit.log
     auditStorage:
       enabled: false
+
+    # Lets the sidecar SIGHUP Vault to reopen the log after a rotation.
+    shareProcessNamespace: true
+
+    volumes:
+      - name: tls
+        secret:
+          secretName: vault-tls
+          defaultMode: 0440
+      - name: audit
+        emptyDir: {}
+      - name: audit-archive
+        persistentVolumeClaim:
+          claimName: vault-audit-archive
+    volumeMounts:
+      - name: tls
+        mountPath: /vault/tls
+        readOnly: true
+      - name: audit
+        mountPath: /vault/audit
+
+    extraInitContainers:
+      # The FSS CSI driver ignores fsGroup, so hand the export to Vault's uid.
+      - name: audit-archive-owner
+        image: docker.io/hashicorp/vault:2.2.2
+        command: ["/bin/sh", "-ec", "chown 100:1000 /archive && chmod 0700 /archive"]
+        securityContext:
+          runAsUser: 0
+          runAsNonRoot: false
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop: ["ALL"]
+            add: ["CHOWN", "FOWNER"]
+        volumeMounts:
+          - name: audit-archive
+            mountPath: /archive
+
+    extraContainers:
+      - name: audit-archiver
+        image: docker.io/hashicorp/vault:2.2.2
+        command: ["/bin/sh", "-uc"]
+        args:
+          - |
+            L=/vault/audit
+            archive() {
+              ts=$(date -u +%Y%m%dT%H%M%SZ)
+              if [ -s "$L/audit.log" ]; then
+                mv "$L/audit.log" "$L/rotated-$ts.log" && pkill -HUP -x vault
+                sleep 2
+              fi
+              for f in "$L"/rotated-*.log; do
+                [ -e "$f" ] || continue
+                n=$(basename "$f" .log)
+                gzip -c "$f" > "/archive/$n.log.gz.tmp" && mv "/archive/$n.log.gz.tmp" "/archive/$n.log.gz" && rm "$f"
+              done
+              find /archive -name 'rotated-*.log.gz' -mtime +180 -delete
+            }
+            trap 'archive; exit 0' TERM
+            while true; do sleep 3600 & wait $!; archive; done
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop: ["ALL"]
+        resources:
+          requests: { cpu: 5m, memory: 16Mi }
+          limits: { memory: 64Mi }
+        volumeMounts:
+          - name: audit
+            mountPath: /vault/audit
+          - name: audit-archive
+            mountPath: /archive
 
     # Environment variables for OCI config (set via secret)
     extraEnvironmentVars: {}

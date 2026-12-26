@@ -1,0 +1,14 @@
+# Hourly archive of Vault's audit log (see server.extraContainers in values.yaml).
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: vault-audit-archive
+  namespace: vault
+  annotations:
+    argocd.argoproj.io/sync-options: Prune=false
+spec:
+  accessModes: ["ReadWriteMany"]
+  storageClassName: oci-fss
+  resources:
+    requests:
+      storage: 5Gi
