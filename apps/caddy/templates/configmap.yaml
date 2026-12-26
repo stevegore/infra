@@ -215,8 +215,35 @@ data:
     # name. No 10.20.30.0/24 dependency; no need to know the tailnet name
     # here — it lives only in values.yaml.
 
+    # Home Assistant. The web pages and every login endpoint are behind
+    # Authentik. The phone and Mac apps can't follow that redirect, and Kellesi
+    # has no Authentik account, so what a signed-in app uses stays open:
+    #   /api/*, /auth/token, /auth/revoke  Home Assistant checks its own token
+    #   frontend files                     public in every install, no data
+    #   GET ...?external_auth=1            the page the apps load: also just the
+    #                                      static shell
+    # Passwords are only accepted by /auth/login_flow, which must stay gated.
+    # Signing in to an app from scratch therefore needs the home network.
     hass.stevegore.au {
-      reverse_proxy pico:8123
+      handle /outpost.goauthentik.io/* {
+        reverse_proxy authentik-server.authentik.svc.cluster.local:80
+      }
+      @app path /api/* /auth/token /auth/revoke /frontend_latest/* /frontend_es5/* /static/* /hacsfiles/* /manifest.json /service_worker.js /sw-modern.js /sw-legacy.js
+      handle @app {
+        reverse_proxy pico:8123
+      }
+      @appshell {
+        method GET HEAD
+        query external_auth=1
+        not path /auth/* /local/*
+      }
+      handle @appshell {
+        reverse_proxy pico:8123
+      }
+      handle {
+        import authentik
+        reverse_proxy pico:8123
+      }
       import defaults
     }
 
