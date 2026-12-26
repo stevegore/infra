@@ -24,13 +24,6 @@ External access (unchanged by the migration):
 - `hass.stevegore.au` — OKE NLB → Caddy → Tailscale Egress Service (`pico` svc) → pico:8123
 - `hass2.stevegore.au` — via Cloudflare Tunnel directly from pico (`cloudflared.service`, systemd, not a container)
 
-**`hass` is behind Authentik (2026-12-26)**, except the paths a signed-in phone or
-Mac app uses: `/api/*`, `/auth/token`, `/auth/revoke`, the static frontend files,
-and the page shell when requested with `?external_auth=1`. The password form
-(`/auth/login_flow`) is gated, so signing in to an app from scratch, or using a
-browser without Authentik access, needs the home network. `hass2` does not pass
-through Caddy, so this gate does not cover it.
-
 **`trusted_proxies` requirement:** HASS rejects proxied requests unless the forwarding host is trusted. Since HA migrated HTTP config to the UI (2026-10-28), it lives in **Settings → System → Network** (stored in `.storage/http`, root-owned — read it with `docker exec homeassistant-app cat /config/.storage/http`), **not** `configuration.yaml`. The YAML `http:` block was ignored after migration and removed 2026-11-06 (HA repair: YAML support ends 2027.2.0). Current values:
 ```yaml
 use_x_forwarded_for: true
