@@ -8,9 +8,7 @@
 #      vault-kv-export only.
 #   3. policy  vault-kv-export       — lets VSO read the PAR and the Pushover
 #      credentials into the namespace.
-#   4. Adds the namespace + policy to the shared vault-secrets-operator role,
-#      preserving the existing lists (see vault.md — `vault write` REPLACES a
-#      role wholesale, so both lists must be restated in full).
+#   4. Creates the vault-kv-export-vso role VSO uses for this namespace.
 #   5. Mints a write-only PAR on the vault-kms-key-backup bucket and stores it
 #      at kv/oci/vault-kv-export.
 #
@@ -85,28 +83,11 @@ path "kv/data/homelab/pushover" {
 }
 EOF
 
-echo "==> 4/5 adding ${NS} to the vault-secrets-operator role"
-# vault write REPLACES the role, so read the current lists and append.
-CUR=$(vault read -format=json auth/kubernetes/role/vault-secrets-operator)
-CUR_NS=$(jq -r '.data.bound_service_account_namespaces | join(",")' <<<"$CUR")
-CUR_POL=$(jq -r '(.data.token_policies // .data.policies) | join(",")' <<<"$CUR")
-CUR_SA=$(jq -r '.data.bound_service_account_names | join(",")' <<<"$CUR")
-
-NEW_NS="$CUR_NS"; NEW_POL="$CUR_POL"
-grep -q "\b${NS}\b" <<<"$CUR_NS"            || NEW_NS="${CUR_NS},${NS}"
-grep -q "\bvault-kv-export\b" <<<"$CUR_POL" || NEW_POL="${CUR_POL},vault-kv-export"
-
-if [[ "$NEW_NS" != "$CUR_NS" || "$NEW_POL" != "$CUR_POL" ]]; then
-  echo "    namespaces: ${NEW_NS}"
-  echo "    policies:   ${NEW_POL}"
-  vault write auth/kubernetes/role/vault-secrets-operator \
-    bound_service_account_names="$CUR_SA" \
-    bound_service_account_namespaces="$NEW_NS" \
-    policies="$NEW_POL" \
-    ttl=1h >/dev/null
-else
-  echo "    already present, unchanged"
-fi
+echo "==> 4/5 VSO role vault-kv-export-vso"
+vault write auth/kubernetes/role/vault-kv-export-vso \
+  bound_service_account_names=default \
+  bound_service_account_namespaces="${NS}" \
+  token_policies=vault-kv-export token_ttl=1h token_max_ttl=24h >/dev/null
 
 echo "==> 5/5 minting write-only PAR on ${BUCKET}"
 # AnyObjectWrite: can create objects, cannot read, list or delete them. That is

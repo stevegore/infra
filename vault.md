@@ -60,19 +60,17 @@ Used by Vault Secrets Operator and application pods to authenticate.
 **Roles:**
 | Role | Bound Service Accounts | Bound Namespaces | Policies |
 |------|------------------------|------------------|----------|
-| schoolbytes-mcp | default | schoolbytes-mcp | schoolbytes-mcp |
-| vault-secrets-operator | vault-secrets-operator-controller-manager, default | vault-secrets-operator, caddy, vaultwarden, tailscale-operator, homepage, databases, authentik, adminer, strava-keeper, garmin-mcp, gym-booker, argocd, uptime-kuma, whatsapp-mcp, email-mcp, messenger-mcp | caddy, vaultwarden, tailscale-operator, homepage, pg-backups, authentik, adminer, strava-keeper, garmin-mcp, gym-booker, argocd, uptime-kuma, whatsapp-mcp, email-mcp, messenger-mcp |
+| `<app>` (one per app, same name as its namespace) | default | that namespace only | `<app>` |
+| vault-kv-export-vso | default | vault-kv-export | vault-kv-export |
+| vault-kv-export | vault-kv-export | vault-kv-export | vault-kv-export-read (all of `kv/`, for the backup job) |
+| vault-secrets-operator | vault-secrets-operator-controller-manager | vault-secrets-operator | default (nothing uses it; kept as a tombstone) |
 
-To onboard a new app namespace, append it to both `bound_service_account_namespaces` and (after writing the policy) `policies`:
-```bash
-vault policy write <app> - <<EOF
-path "kv/data/<app>/*" { capabilities = ["read"] }
-EOF
-vault write auth/kubernetes/role/vault-secrets-operator \
-  bound_service_account_names=vault-secrets-operator-controller-manager,default \
-  bound_service_account_namespaces=<existing list>,<app> \
-  policies=<existing list>,<app> ttl=1h
-```
+Until 2026-12-26 every app shared the `vault-secrets-operator` role, so any one
+namespace could read every app's secrets. Never add an app to that role.
+
+To onboard an app: write its policy (only the exact paths it reads), add the
+namespace to `APPS` in `scripts/vault-app-roles.sh`, run it, and set
+`authRole: <namespace>` in the chart.
 
 ### 2. AppRole (for pico → kv/homelab/* token sync)
 
@@ -228,14 +226,8 @@ vault kv get -format=json kv/hermes > /tmp/vault-backup-hermes.json   # back up 
 vault kv metadata delete kv/hermes
 vault policy delete hermes
 
-# Re-write the VSO role WITHOUT the dead namespace and policy. `vault write`
-# replaces the whole role, so both lists must be restated in full.
-vault read auth/kubernetes/role/vault-secrets-operator   # copy current lists
-vault write auth/kubernetes/role/vault-secrets-operator \
-  bound_service_account_names="vault-secrets-operator-controller-manager,default" \
-  bound_service_account_namespaces="<list minus the dead ns>" \
-  policies="<list minus the dead policy>" \
-  ttl=1h
+# Also remove it from APPS in scripts/vault-app-roles.sh.
+vault delete auth/kubernetes/role/hermes
 ```
 
 ---
@@ -275,7 +267,7 @@ spec:
   method: kubernetes
   mount: kubernetes
   kubernetes:
-    role: vault-secrets-operator
+    role: <app>
     serviceAccount: default
 ```
 
@@ -425,17 +417,10 @@ path "kv/metadata/<app-name>" {
 EOF
 ```
 
-2. Update VSO role (if needed). `vault write` **replaces** the role, so read the
-   current lists first and restate them in full plus your additions — otherwise
-   you silently revoke every other app:
+2. Add the namespace to `APPS` in `scripts/vault-app-roles.sh`, then run it. It
+   creates a role of the same name, bound to that namespace only:
 ```bash
-vault read auth/kubernetes/role/vault-secrets-operator   # copy the current lists
-
-vault write auth/kubernetes/role/vault-secrets-operator \
-  bound_service_account_names="vault-secrets-operator-controller-manager,default" \
-  bound_service_account_namespaces="<current list>,<app-namespace>" \
-  policies="<current list>,<app-name>" \
-  ttl=1h
+bash scripts/vault-app-roles.sh
 ```
 
 3. Store secrets:
@@ -751,7 +736,7 @@ don't reach for it in a probe or hook.
 
 | Issue | Solution |
 |-------|----------|
-| VSO can't authenticate | Check vault-secrets-operator role exists, verify service account name |
+| VSO can't authenticate | Check the role named after the namespace exists (`scripts/vault-app-roles.sh`) |
 | Secret not syncing | Check VaultStaticSecret status: `kubectl describe vaultstaticsecret` |
 | JWT auth failing | Verify Caddy Security JWT issuer/audience match Vault config |
 | Auto-unseal failing | Check OCI instance principal permissions on KMS key |

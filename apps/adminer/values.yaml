@@ -36,7 +36,7 @@ service:
 
 vault:
   enabled: true
-  authRole: vault-secrets-operator
+  authRole: adminer
   refreshAfter: 1h
   postgres:
     path: adminer/postgres

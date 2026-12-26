@@ -60,5 +60,5 @@ vault:
   mount: kv
   path: garmin-mcp/config
   refreshAfter: 1h
-  authRole: vault-secrets-operator
+  authRole: garmin-mcp
   secretName: garmin-mcp-config

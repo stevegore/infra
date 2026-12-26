@@ -68,7 +68,7 @@ vault:
   enabled: true
   mount: kv
   refreshAfter: 1h
-  authRole: vault-secrets-operator
+  authRole: homepage
   portainer:
     path: homepage/portainer
     secretName: homepage-portainer

@@ -87,4 +87,4 @@ mysql:
   vault:
     path: uptime-kuma/config
     pushoverPath: homelab/pushover
-    authRole: vault-secrets-operator
+    authRole: uptime-kuma

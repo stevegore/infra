@@ -99,7 +99,7 @@ vault:
   mount: kv
   refreshAfter: 1h
   # Existing VSO ClusterRoleBinding role from bootstrap.
-  authRole: vault-secrets-operator
+  authRole: caddy
   config:
     path: caddy/config
     secretName: caddy-config

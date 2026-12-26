@@ -78,5 +78,5 @@ vault:
   mount: kv
   path: whatsapp-mcp/config
   refreshAfter: 1h
-  authRole: vault-secrets-operator
+  authRole: whatsapp-mcp
   secretName: whatsapp-mcp-config

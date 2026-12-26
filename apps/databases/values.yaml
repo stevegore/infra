@@ -89,7 +89,7 @@ vault:
   secretName: pg-backups-s3
   refreshAfter: 1h
   # Existing VSO ClusterRoleBinding role from bootstrap (same as caddy).
-  authRole: vault-secrets-operator
+  authRole: databases
   # ServiceAccount the VaultAuth authenticates as (default SA in this namespace).
   serviceAccount: default
 

@@ -44,7 +44,7 @@ vault:
   # VSO pulls these two into native k8s Secrets. They MUST come via VSO rather
   # than being read by the job itself: the job needs the Pushover credentials
   # precisely in the case where talking to Vault is what failed.
-  vsoAuthRole: vault-secrets-operator
+  vsoAuthRole: vault-kv-export-vso
   par:
     path: oci/vault-kv-export
     secretName: vault-kv-export-par

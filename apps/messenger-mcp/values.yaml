@@ -87,7 +87,7 @@ vault:
   mount: kv
   path: messenger-mcp/config
   refreshAfter: 1h
-  authRole: vault-secrets-operator
+  authRole: messenger-mcp
   secretName: messenger-mcp-config
 
 # All traffic to Meta goes through a SOCKS5 proxy on pico (pico/fb-proxy), so

@@ -19,7 +19,7 @@ spec:
         {{- include "vaultwarden.selectorLabels" . | nindent 8 }}
     spec:
       # No pod here talks to the Kubernetes API. The default ServiceAccount token
-      # is also a Vault login (role vault-secrets-operator), so don't hand it out.
+      # is also a Vault login (the app's own role), so don't hand it out.
       automountServiceAccountToken: false
       {{- if .Values.jwtKey.restoreFromVault }}
       initContainers:

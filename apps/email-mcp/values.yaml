@@ -52,5 +52,5 @@ vault:
   mount: kv
   path: email-mcp/config
   refreshAfter: 1h
-  authRole: vault-secrets-operator
+  authRole: email-mcp
   secretName: email-mcp-config

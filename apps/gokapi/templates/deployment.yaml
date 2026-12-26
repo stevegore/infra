@@ -21,7 +21,7 @@ spec:
         {{- include "gokapi.selectorLabels" . | nindent 8 }}
     spec:
       # No pod here talks to the Kubernetes API. The default ServiceAccount token
-      # is also a Vault login (role vault-secrets-operator), so don't hand it out.
+      # is also a Vault login (the app's own role), so don't hand it out.
       automountServiceAccountToken: false
       # MUST stay false. Kubernetes injects legacy Docker-link environment
       # variables for every Service in the namespace, named after the Service

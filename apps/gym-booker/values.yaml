@@ -44,7 +44,7 @@ vault:
   mount: kv
   path: gym-booker/config
   refreshAfter: 1m
-  authRole: vault-secrets-operator
+  authRole: gym-booker
   secretName: gym-booker-config
 
 # One-time migration. Enable only while replicaCount is zero; source is read-only.

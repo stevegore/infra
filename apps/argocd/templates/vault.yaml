@@ -7,7 +7,7 @@ spec:
   method: kubernetes
   mount: kubernetes
   kubernetes:
-    role: vault-secrets-operator
+    role: argocd
     serviceAccount: default
 ---
 apiVersion: secrets.hashicorp.com/v1beta1

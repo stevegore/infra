@@ -37,5 +37,5 @@ vault:
   mount: kv
   path: strava-keeper/config
   refreshAfter: 1h
-  authRole: vault-secrets-operator
+  authRole: strava-keeper
   secretName: strava-keeper-config
