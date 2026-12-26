@@ -68,6 +68,30 @@ policies:
   - namespace: uptime-kuma
     ingress: [{ from: [caddy, homepage], ports: [3001] }]
     egress: { internet: true, mysql: true }
+  # --- wave 3
+  - namespace: metrics-server
+    ingress: [{ apiserver: true, ports: [10250] }]
+    egress: { apiserver: true, kubelets: true }
+  - namespace: cloudnative-pg
+    ingress: [{ apiserver: true, ports: [9443] }]
+    egress: { apiserver: true }
+  - namespace: databases
+    ingress:
+      - { from: [adminer, authentik, email-mcp, messenger-mcp, uptime-kuma, whatsapp-mcp], ports: [5432] }
+      - { from: [cloudnative-pg], ports: [8000] }
+      # Replicas and restore jobs, if there is ever more than one instance.
+      - { from: [databases], ports: [5432, 8000] }
+      - { kubelet: true, ports: [8000] }
+    egress: { internet: true, apiserver: true }
+  - namespace: vault
+    ingress: [{ from: [caddy, vault-secrets-operator, vault-kv-export], ports: [8210] }]
+    # Instance metadata: Vault unseals and stores data as the node's identity.
+    egress: { internet: true, apiserver: true, instanceMetadata: true }
+  - namespace: vault-secrets-operator
+    ingress: [{ kubelet: true, ports: [8081] }]
+    egress: { apiserver: true }
+  - namespace: vault-kv-export
+    egress: { internet: true }
 
 # Pod Security Admission. `enforce` rejects new pods below the level.
 # ttyd (NET_ADMIN init container) and tailscale-operator (privileged proxies)
