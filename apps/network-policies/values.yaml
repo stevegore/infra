@@ -134,6 +134,22 @@ policies:
         ports: [22, 8123, 8111, 32400, 2283, 9000, 3000, 8083, 7878, 8989, 9117, 9092, 8200, 8082, 8080, 8001]
       - { icmpFrom: [uptime-kuma] }
     egress: { unrestricted: true }
+  # Hubble shows every flow in the cluster and has no login of its own. Nothing
+  # else in kube-system is selected, so CoreDNS and the CNI are never at risk.
+  - namespace: kube-system
+    name: hubble-ui
+    selector: { k8s-app: hubble-ui }
+    ingress:
+      - { from: [caddy, uptime-kuma], ports: [8081] }
+      - { kubelet: true, ports: [8081] }
+    egress: { unrestricted: true }
+  - namespace: kube-system
+    name: hubble-relay
+    selector: { k8s-app: hubble-relay }
+    ingress:
+      - { from: [kube-system], ports: [4245] }
+      - { kubelet: true, ports: [4222] }
+    egress: { unrestricted: true }
 
 # Pod Security Admission. `enforce` rejects new pods below the level.
 # ttyd (NET_ADMIN init container) and tailscale-operator (privileged proxies)
