@@ -5,6 +5,8 @@ metadata:
   labels:
     {{- include "caddy.labels" . | nindent 4 }}
 data:
+  vault-ca.crt: |
+    {{- .Files.Get "files/vault-ca.crt" | nindent 4 }}
   Caddyfile: |
     {
       email {{ .Values.acmeEmail }}
@@ -87,8 +89,12 @@ data:
     # ----- In-cluster services -----
 
     vault.stevegore.au {
-      # Vault handles its own GitHub auth on the UI; no caddy-security gate.
-      reverse_proxy vault.vault.svc.cluster.local:8200
+      # Vault does its own login (OIDC through Authentik), so no gate here.
+      reverse_proxy https://vault-tls.vault.svc.cluster.local:8200 {
+        transport http {
+          tls_trust_pool file /etc/caddy/vault-ca.crt
+        }
+      }
       import defaults
     }
 

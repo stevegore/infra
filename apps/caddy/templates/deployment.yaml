@@ -129,6 +129,10 @@ spec:
               mountPath: /etc/caddy/Caddyfile
               subPath: Caddyfile
               readOnly: true
+            - name: caddyfile
+              mountPath: /etc/caddy/vault-ca.crt
+              subPath: vault-ca.crt
+              readOnly: true
             - name: caddy-data
               mountPath: /data
             - name: caddy-config

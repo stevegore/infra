@@ -35,7 +35,7 @@ age:
   recipient: "age1ta662xl3qwvq5jq9s8mflkfvcn9d80lry9eay7we2hhe9dw4dfqsvchhqt"
 
 vault:
-  addr: http://vault.vault.svc.cluster.local:8200
+  addr: https://vault-tls.vault.svc.cluster.local:8200
   # k8s auth role the CronJob logs in as (created by
   # scripts/vault-kv-export-setup.sh). Distinct from the VSO role below: this
   # one can read all of kv/, so it is bound to this namespace's SA only.

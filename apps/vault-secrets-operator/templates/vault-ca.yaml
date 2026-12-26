@@ -1,0 +1,13 @@
+# Public CA certificate for Vault's in-cluster listener
+# (scripts/provision-vault-tls.sh). A Secret only because VaultConnection's
+# caCertSecretRef needs one.
+apiVersion: v1
+kind: Secret
+metadata:
+  name: vault-ca
+  namespace: {{ .Release.Namespace }}
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+stringData:
+  ca.crt: |
+    {{- .Files.Get "files/vault-ca.crt" | nindent 4 }}

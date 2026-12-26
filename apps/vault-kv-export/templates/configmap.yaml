@@ -6,6 +6,8 @@ metadata:
   labels:
     {{- include "vault-kv-export.labels" . | nindent 4 }}
 data:
+  vault-ca.crt: |
+    {{- .Files.Get "files/vault-ca.crt" | nindent 4 }}
   # Kept in a ConfigMap rather than baked into the image so the logic is pure
   # GitOps — the image only ever needs rebuilding to move tool versions.
   export.sh: |

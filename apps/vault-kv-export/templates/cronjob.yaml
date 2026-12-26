@@ -51,6 +51,8 @@ spec:
               env:
                 - name: VAULT_ADDR
                   value: {{ .Values.vault.addr | quote }}
+                - name: VAULT_CACERT
+                  value: /script/vault-ca.crt
                 - name: VAULT_ROLE
                   value: {{ .Values.vault.authRole | quote }}
                 - name: VAULT_MOUNT
