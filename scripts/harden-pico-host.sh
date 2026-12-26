@@ -5,9 +5,9 @@
 #   sudo bash harden-pico-host.sh
 #
 # Re-running is safe. Every file it edits is first copied to
-# /root/harden-pico-<timestamp>/. It ends by restarting Docker, which bounces
-# every container (Home Assistant included) for a minute or two; pass
-# --no-docker-restart to do that yourself later.
+# /root/harden-pico-<timestamp>/. The first run ends by restarting Docker, which
+# bounces every container (Home Assistant included) for a minute or two; pass
+# --no-docker-restart to do that yourself later. Later runs leave Docker alone.
 
 set -euo pipefail
 
@@ -86,6 +86,17 @@ for f in /opt/bitwarden/.env /var/elixr/token /etc/openvpn/credentials; do
 done
 if [[ -d /etc/openvpn/client ]]; then
   chown root:root /etc/openvpn/client/*.conf; chmod 600 /etc/openvpn/client/*.conf
+fi
+
+echo "== openvpn: route NuraSpace, not DNS"
+# The VPN pushed a resolver that became pico's default, so every lookup failed
+# for up to five minutes whenever it reconnected. Only one address uses tun0.
+ovpn=/etc/openvpn/client/squidney.conf
+if [[ -f $ovpn ]] && ! grep -q '^dns-updown disable' "$ovpn"; then
+  save "$ovpn"
+  printf '\n# Managed by infra/scripts/harden-pico-host.sh\ndns-updown disable\n' >> "$ovpn"
+  systemctl restart openvpn@squidney
+  for _ in $(seq 20); do ip link show tun0 >/dev/null 2>&1 && break; sleep 1; done
 fi
 
 echo "== docker: drop the unauthenticated TCP API"

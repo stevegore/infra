@@ -113,8 +113,16 @@ jobs:
             fi
 
             # Trigger a sync (prune to match the automated syncPolicy).
-            curl -sS -f -o /dev/null -H "$auth" -H 'Content-Type: application/json' \
-              -X POST "$ARGOCD/api/v1/applications/$app/sync" -d '{"prune": true}'
+            # A 400 means ArgoCD's own auto-sync got there first, which is the
+            # same operation, so wait for that one. The Healthy check below still
+            # decides whether this app passed.
+            code=$(curl -sS -o /tmp/sync.json -w '%{http_code}' -H "$auth" -H 'Content-Type: application/json' \
+              -X POST "$ARGOCD/api/v1/applications/$app/sync" -d '{"prune": true}')
+            case "$code" in
+              2*) ;;
+              400) echo "Sync request refused, following the running one: $(jq -r '.message // empty' /tmp/sync.json)" ;;
+              *) echo "::error::$app sync request returned $code"; rc=1; echo "::endgroup::"; continue ;;
+            esac
 
             # Wait up to 5 min for the operation to finish + app to go Healthy.
             ok=0
