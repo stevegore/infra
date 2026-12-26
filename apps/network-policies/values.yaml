@@ -67,7 +67,8 @@ policies:
     egress: { internet: true, apiserver: true }
   - namespace: uptime-kuma
     ingress: [{ from: [caddy, homepage], ports: [3001] }]
-    egress: { internet: true, mysql: true }
+    # apiserver: the reconcile job restarts Kuma after changing monitors.
+    egress: { internet: true, mysql: true, apiserver: true }
   # --- wave 3
   - namespace: metrics-server
     ingress: [{ apiserver: true, ports: [10250] }]
@@ -114,7 +115,7 @@ policies:
   - namespace: tailscale-operator
     name: pico-for-caddy
     selector: { tailscale.com/parent-resource-ns: caddy }
-    ingress: [{ from: [caddy], ports: [8123, 8111, 32400, 2283, 9000, 3000, 8083, 8001, 8090] }]
+    ingress: [{ from: [caddy], ports: [8123, 8111, 32400, 2283, 9000, 8083, 8001, 8090] }]
     egress: { unrestricted: true }
   - namespace: tailscale-operator
     name: pico-for-homepage
@@ -131,7 +132,7 @@ policies:
     selector: { tailscale.com/parent-resource-ns: uptime-kuma }
     ingress:
       - from: [uptime-kuma]
-        ports: [22, 8123, 8111, 32400, 2283, 9000, 3000, 8083, 7878, 8989, 9117, 9092, 8200, 8082, 8080, 8001]
+        ports: [22, 8123, 8111, 32400, 2283, 9000, 8083, 7878, 8989, 9117, 9092, 8200, 8082, 8080, 8001]
       - { icmpFrom: [uptime-kuma] }
     egress: { unrestricted: true }
   # Hubble shows every flow in the cluster and has no login of its own. Nothing
