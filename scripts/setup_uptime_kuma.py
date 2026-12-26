@@ -68,6 +68,7 @@ DEFAULT_RETRIES  = 1
 ACCEPT_OK        = '["200-299"]'
 ACCEPT_OK_REDIR  = '["200-399"]'
 ACCEPT_302       = '["302"]'
+ACCEPT_401       = '["401"]'  # up, and still asking for a password
 # Vault: 200 only. On /v1/sys/health, 501 = uninitialized and 503 = sealed --
 # the two states most worth paging for -- so accepting them (as this did until
 # 2026-08-18) left the monitor green through exactly the outages it exists to
@@ -165,7 +166,7 @@ monitors = [
     {"name": "Radarr",              "type": "http", "kwargs": {"url": "http://pico:7878/",                     "maxredirects": 5, "accepted_statuscodes_json": ACCEPT_OK},       "tags": ["internal", "media"]},
     {"name": "Sonarr",              "type": "http", "kwargs": {"url": "http://pico:8989/",                     "maxredirects": 5, "accepted_statuscodes_json": ACCEPT_OK},       "tags": ["internal", "media"]},
     {"name": "Jackett",             "type": "http", "kwargs": {"url": "http://pico:9117/UI/Dashboard",         "maxredirects": 0, "accepted_statuscodes_json": ACCEPT_302},      "tags": ["internal", "media"]},
-    {"name": "Transmission",        "type": "http", "kwargs": {"url": "http://pico:9092/transmission/web/",    "maxredirects": 5, "accepted_statuscodes_json": ACCEPT_OK_REDIR}, "tags": ["internal", "media"]},
+    {"name": "Transmission",        "type": "http", "kwargs": {"url": "http://pico:9092/transmission/web/",    "maxredirects": 0, "accepted_statuscodes_json": ACCEPT_401}, "tags": ["internal", "media"]},
     {"name": "Duplicati",           "type": "http", "kwargs": {"url": "http://pico:8200/",                     "maxredirects": 0, "accepted_statuscodes_json": ACCEPT_OK_REDIR}, "tags": ["internal", "infra"]},
     {"name": "Stirling PDF (direct)","type":"http", "kwargs": {"url": "http://pico:8083/",                     "maxredirects": 5, "accepted_statuscodes_json": ACCEPT_OK},       "tags": ["internal"]},
     {"name": "StravaBot",           "type": "port", "kwargs": {"hostname": "pico", "port": 8082},                                                                                "tags": ["internal"]},

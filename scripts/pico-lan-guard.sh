@@ -19,6 +19,10 @@ UPLINKS=(${UPLINKS:-enp3s0 wlp4s0})
 VPN_IF="${VPN_IF:-tun0}"
 LAN_V4="${LAN_V4:-192.168.4.0/22}"
 TAILSCALE_UDP=41641
+# No login of their own, and used only through Caddy or Uptime Kuma over the
+# tailnet: NuraSpace, stats-server, Homepage. Closed to the LAN as well.
+# Matched on the pre-DNAT port, so it works for containers and host processes.
+TAILNET_ONLY_PORTS="${TAILNET_ONLY_PORTS-8111 8001 8080}"
 CHAIN=PICO-GUARD
 
 # Fill our own chain, then hook it in: re-running never leaves a gap or a
@@ -46,6 +50,10 @@ apply() {
 
   iptables -A "$CHAIN" -m conntrack ! --ctstate NEW,INVALID -j RETURN
   for i in "${UPLINKS[@]}"; do
+    for p in $TAILNET_ONLY_PORTS; do
+      iptables -A "$CHAIN" -i "$i" -p tcp -m conntrack --ctorigdstport "$p" -j DROP
+      ip6tables -A "$CHAIN" -i "$i" -p tcp --dport "$p" -j DROP
+    done
     iptables -A "$CHAIN" -i "$i" -s "$LAN_V4" -j RETURN
     iptables -A "$CHAIN" -i "$i" -p udp --dport "$TAILSCALE_UDP" -j RETURN
     iptables -A "$CHAIN" -i "$i" -p udp --sport 67 --dport 68 -j RETURN

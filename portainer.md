@@ -262,6 +262,7 @@ volumes:
 
 **Purpose:** BitTorrent client with Windscribe VPN integration (Sydney node). The proxy container provides an nginx reverse proxy to the Transmission web UI.  
 **Ports:** 9092 -> 8080 (nginx proxy in front of the web UI)  
+**Login:** `steve`, password in Vault `kv/homelab/transmission`  
 **Network:** Uses external `transmission_net` bridge network, shared with sonarrradarrjackett stack  
 **VPN:** Windscribe OpenVPN via Sydney-Squidney endpoint. Windscribe renames endpoints periodically and the container re-pulls [vpn-configs-contrib](https://github.com/haugene/vpn-configs-contrib) on every start, so a removed endpoint name breaks startup on the next restart (this happened 2026-08-04 when `Sydney-OperaHouse` was deleted upstream).  
 **Config:** `transmission-home` (settings, torrents, resume state) lives in the `transmission-config` named volume at `/config/transmission-home`. It was migrated off the deprecated `/data/transmission-home` path on 2026-08-08; the old copy is retained at `/var/lib/transmission/transmission-home.migrated-20260808`. Note the named volume is also covered by Duplicati (which backs up `/var/lib/docker/volumes`) whereas `/var/lib/transmission` is not.  

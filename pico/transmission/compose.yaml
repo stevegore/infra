@@ -14,6 +14,11 @@ services:
       - OPENVPN_PASSWORD=${OPENVPN_PASSWORD}
       - LOCAL_NETWORK=10.20.30.0/24
       - TRANSMISSION_DOWNLOAD_QUEUE_SIZE=50
+      # Password: this stack's Portainer Env and Vault kv/homelab/transmission.
+      # Sonarr and Radarr hold a copy in their download-client settings.
+      - TRANSMISSION_RPC_AUTHENTICATION_REQUIRED=true
+      - TRANSMISSION_RPC_USERNAME=steve
+      - TRANSMISSION_RPC_PASSWORD=${TRANSMISSION_RPC_PASSWORD}
     logging:
       driver: json-file
       options:
