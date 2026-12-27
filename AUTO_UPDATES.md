@@ -247,6 +247,7 @@ not running. Two stacks are deliberately stopped and should stay that way:
 | --- | --- | --- |
 | `stravakeeper` | `strava.stevegore.au` is served by the OKE `strava-keeper` app. | Yes — `restart: unless-stopped` |
 | `gymmaster-rest` | Superseded by the OKE `gym-booker` app. | Yes — `restart: unless-stopped` |
+| `icloudpd`, `icloudpd-kellesi` | Suspended 2026-12-27: both need an Apple sign-in. How to resume: `portainer.md`. | Yes — `restart: unless-stopped` |
 
 Both were verified on 2026-08-01: their composes use `restart: unless-stopped`,
 their containers no longer exist on the host, and they stayed down across the
