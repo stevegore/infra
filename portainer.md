@@ -1575,14 +1575,14 @@ services:
 
 | Container | Image                     | Status  |
 | --------- | ------------------------- | ------- |
-| icloudpd  | icloudpd/icloudpd:latest  | Running |
+| icloudpd  | icloudpd/icloudpd:1.36.2  | Running |
 
 **Docker Compose:**
 
 ```yaml
 services:
   icloudpd:
-    image: icloudpd/icloudpd:latest
+    image: icloudpd/icloudpd:1.36.2@sha256:…   # Renovate-pinned
     container_name: icloudpd
     restart: unless-stopped
     stdin_open: true
