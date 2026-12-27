@@ -302,6 +302,8 @@ PICO = {
                          lambda: check_login("icloudpd-kellesi", "Authentication required")),
     "caretaker": (["caretaker"], check_caretaker),
 }
+# Stacks stopped on purpose. Skipped unless named with --only.
+SUSPENDED = {"icloudpd", "icloudpd-kellesi"}  # 2026-12-27, until Steve signs in again
 # Checked by every --changed run, not only after a deploy.
 ALWAYS = {"caretaker"}
 
@@ -404,8 +406,9 @@ def run_changed(wait, settle):
     STATE.parent.mkdir(parents=True, exist_ok=True)
     state = json.loads(STATE.read_text()) if STATE.exists() else {}
     seen, failing, now = state.get("ids", {}), state.get("failing", {}), container_ids()
-    todo = {n: fn for n, (cs, fn) in PICO.items()
-            if n in failing or n in ALWAYS or any(now.get(c) != seen.get(c) for c in cs)}
+    failing = {n: e for n, e in failing.items() if n not in SUSPENDED}
+    todo = {n: fn for n, (cs, fn) in PICO.items() if n not in SUSPENDED
+            and (n in failing or n in ALWAYS or any(now.get(c) != seen.get(c) for c in cs))}
     if not todo:
         return 0
     if set(todo) != ALWAYS:
@@ -445,7 +448,7 @@ def main():
         if a.changed:
             return run_changed(a.wait, a.settle)
         unknown = set(a.only) - set(PICO)
-        checks = {n: fn for n, (_, fn) in PICO.items() if not a.only or n in a.only}
+        checks = {n: fn for n, (_, fn) in PICO.items() if (n in a.only if a.only else n not in SUSPENDED)}
     else:
         apps = {i["metadata"]["name"] for i in argo()["items"]}
         want = set(a.only) if a.only and not SHARED & set(a.only) else apps

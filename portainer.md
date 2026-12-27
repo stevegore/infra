@@ -1569,6 +1569,11 @@ services:
 
 ### icloudpd
 
+> **Suspended 2026-12-27** (this and `icloudpd-kellesi`): both need an Apple
+> sign-in. New iCloud photos are not downloaded until then. To resume: start the
+> stacks in Portainer, `docker attach` to each and sign in, then take them out of
+> `SUSPENDED` in `scripts/smoke.py` and the list in `images/caretaker/CARETAKER.md`.
+
 **Status:** Running  
 **Stack ID:** 69  
 **Created:** 2026-05-17
