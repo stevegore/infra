@@ -82,7 +82,7 @@ This was fixed on the now-terminated ampere-ubuntu instance by manually installi
 
 | Application | Version | Repository | Status |
 |-------------|---------|-----------|--------|
-| ArgoCD | v3.4.2 | ArgoCD | Manages this cluster |
+| ArgoCD | v3.6.7 | ArgoCD | Manages this cluster |
 | Vault | 1.18.1 | HashiCorp | Unsealed with auto-unseal |
 | Caddy | 2.11.3 | Custom build | 2 replicas, TLS termination for `*.stevegore.au`; Authentik forward_auth (stateless, see dns.md) |
 | Authentik | 2026.5.2 | goauthentik.io | GitHub-federated SSO + forward-auth outpost; Postgres on pg-shared, no Redis; secrets via VSO (`kv/authentik/config`) |
