@@ -1,4 +1,5 @@
-# Duplicati → Backblaze B2 (Docker Volumes, Home Assistant, Bitwarden, Photos jobs).
+# Duplicati: Docker Volumes, Home Assistant and Bitwarden → OneDrive; Photos
+# (including Immich uploads and database dumps) → Backblaze B2. Jobs: portainer.md.
 # Until 2026-10-28 this was a hand-made `docker run` container on :latest that was
 # never re-pulled (stuck on 2.3.0.1). Now a git-backed stack so Renovate bumps it.
 # Job definitions and the local job databases live in /usr/share/duplicati.

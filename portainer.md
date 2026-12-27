@@ -2028,6 +2028,20 @@ bash ~/code/infra/scripts/vw-mysql-to-sqlite.sh
 
 **Purpose:** Backup and disaster recovery utility. Has read access to all Docker volumes and media storage for comprehensive backup coverage.
 
+**Jobs** (set in Duplicati, not in git; daily from 02:00 AEDT; retention `1W:1D,4W:1W,12M:1M`):
+
+| Job | Sources | Destination |
+| --- | --- | --- |
+| Docker Volumes | `/var/lib/docker/volumes` | OneDrive |
+| Home Assistant | `/usr/share/hassio` | OneDrive |
+| Bitwarden | `/usr/share/bitwarden` | OneDrive |
+| Photos | `/media/m2/photoprism`, `/media/m2/photos/other`, and in `/media/m2/immich/uploads`: `upload`, `library`, `profile`, `backups` | Backblaze B2 |
+
+The Immich folders were added 2026-12-27; until then its uploads and database
+dumps (`backups`, written 02:00, 14 kept) were in no backup. `thumbs` and
+`encoded-video` are left out because Immich can regenerate them. A folder that is
+not under one of these sources is not backed up.
+
 ---
 
 ## Networks
