@@ -5,11 +5,14 @@
 apiVersion: postgresql.cnpg.io/v1
 kind: ScheduledBackup
 metadata:
-  name: pg-shared-daily
+  name: pg-shared-daily{{ include "databases.pgSuffix" . }}
   namespace: {{ .Release.Namespace }}
 spec:
   schedule: {{ .Values.backup.schedule | quote }}
   backupOwnerReference: self
+  # Fires when this object is created, which the per-major name makes happen
+  # right after a major upgrade: older backups cannot restore the new major.
+  immediate: true
   cluster:
     name: pg-shared
 {{- end }}

@@ -627,15 +627,15 @@ vault operator generate-root -otp=<otp>
 
 **Vault version is pinned in two places** — `apps/vault/values.yaml`
 (`vault.server.image.tag`, the one that matters) and `apps/vault/Chart.yaml`
-(`appVersion`, cosmetic). Keep them in step. Renovate raises the tag bump; the
-`critical` + `manual-review` labels mean it never automerges.
+(`appVersion`, cosmetic). Keep them in step. Renovate raises the tag bump
+and it self-merges, majors included (policy: [`AUTO_UPDATES.md`](AUTO_UPDATES.md)).
 
-**The StatefulSet uses `updateStrategy: OnDelete`** (vault-helm default). Merging a
-tag bump and letting ArgoCD sync updates the STS spec but **does not restart Vault** —
-`currentRevision` and `updateRevision` simply diverge and the old pod keeps running.
-This is easy to miss: the 1.21.2 → 1.21.4 bump sat unapplied for a day this way. The
-upgrade only happens on an explicit pod delete, which is the one sanctioned use of
-direct `kubectl` against this app.
+**The StatefulSet uses `RollingUpdate`**, set in `values.yaml` (vault-helm defaults to
+`OnDelete`, under which a bump changed the spec but never restarted Vault). A merged
+bump restarts the pod, KMS unseals it, and the smoke check in `argocd-sync.yml` fails
+if Vault is sealed or still on the old version.
+
+By hand, for a rehearsal or a repair:
 
 ```bash
 export KUBECONFIG=~/.kube/oke-homelab.config
@@ -663,14 +663,9 @@ kubectl get vaultstaticsecret -A -o json | jq -r \
      [.status.conditions[]? | select(.type=="Healthy") | .status] | first)"'
 ```
 
-> Don't verify with `.status.currentRevision` vs `.status.updateRevision`. Under
-> `OnDelete` the controller never advances `currentRevision`, so those two stay
-> divergent *forever*, before and after a successful roll — they tell you nothing.
-> Check the pod instead: `kubectl -n vault get pod vault-0 -o jsonpath='{.metadata.labels.controller-revision-hash} {.spec.containers[0].image}'`,
-> or just read the version off `vault status`.
-
 Downgrade is **not supported** by Vault. Rolling back means restoring the bucket
-backup *and* reverting the tag, so take the backup before every major bump.
+backup *and* reverting the tag, so fix forward. The nightly encrypted KV export is
+the safety net for an unattended bump.
 
 ### Container capabilities / mlock
 

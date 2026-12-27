@@ -60,8 +60,8 @@
 > ```
 >
 > **Moved to STS 2026-09-05: 2.39.7 -> 2.45.0.** Renovate had proposed this
-> since 2026-08-01 (PR #45) and `renovate.json` holds all Portainer updates for
-> manual review. 2.39.x was the LTS train and 2.43/2.44/2.45 the STS train, so
+> since 2026-08-01 (PR #45) and `renovate.json` held all Portainer updates for
+> manual review at the time. 2.39.x was the LTS train and 2.43/2.44/2.45 the STS train, so
 > the six-minor gap was a train jump, not neglect. Procedure followed: cold
 > `portainer_data` backup to
 > `/opt/portainer/backups/portainer_data-2.39.7-pre-2.45.0-20260905.tar.gz`
@@ -1901,14 +1901,9 @@ the top of this file before adding one back.
 
 **Purpose:** Container management UI (Enterprise Edition)
 
-**Upgrade policy:** Renovate opens a `critical` / `manual-review` PR. Before
-deploying, stop Portainer and create a cold archive of the external
-`portainer_data` volume under
-`~/.local/state/infra/portainer-backups/`. Redeploy from the tracked Compose
-file, then verify `/api/status`, endpoint `pico-docker`, all 14 stack names and
-statuses, and the public/direct Uptime Kuma monitors. The pre-upgrade image and
-data archive are the rollback pair. Full commands are in
-[`AUTO_UPDATES.md`](AUTO_UPDATES.md#portainer-itself).
+**Upgrade policy:** automatic, majors included, after a 3-day soak.
+`scripts/portainer-auto-update.sh` takes the cold `portainer_data` backup, deploys
+and verifies. See *Portainer itself* in [`AUTO_UPDATES.md`](AUTO_UPDATES.md).
 
 ---
 
@@ -1922,17 +1917,15 @@ rationale and rollback in [`home-assistant.md`](home-assistant.md).
 host, but its reviewed source is now `pico/homeassistant/compose.yaml`.
 
 > Why it's the exception: it was stood up as a live migration off Supervised and
-> kept outside Portainer so a poll cannot restart Home Assistant mid-cutover or
-> during an unreviewed migration. Renovate now sees the Compose definition, but
-> Core and Matter updates are labelled `home-assistant` / `manual-review`, and
-> MariaDB uses the database holdback. Deploy only after the verified snapshot
-> and compatibility checks in `pico/homeassistant/README.md`. Secrets stay in
+> kept outside Portainer so a poll cannot restart Home Assistant mid-cutover.
+> `scripts/ha-auto-update.sh` deploys `pico/homeassistant/compose.yaml` daily at
+> 06:45 with a backup first and a smoke check after. Secrets stay in
 > `/opt/ha-container/.env`; never commit that file.
 
 | Container | Image | Network | Restart |
 | --------- | ----- | ------- | ------- |
-| homeassistant-app    | ghcr.io/home-assistant/home-assistant:2026.7.4        | host                   | unless-stopped |
-| homeassistant-db     | mariadb:11.8.8                                        | homeassistant_default  | unless-stopped |
+| homeassistant-app    | ghcr.io/home-assistant/home-assistant (tag in Git)    | host                   | unless-stopped |
+| homeassistant-db     | mariadb (tag in Git)                                  | homeassistant_default  | unless-stopped |
 | homeassistant-matter | python-matter-server:stable (digest-pinned in Git)     | host                   | unless-stopped |
 
 **homeassistant-app mounts:**

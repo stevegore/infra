@@ -7,7 +7,7 @@
   ],
   "timezone": "Australia/Sydney",
   "description": [
-    "Homelab policy: routine updates self-merge after CI. Data stores, Home Assistant runtimes, critical platform majors, and custom-image rebuilds require manual review because rollback is stateful or coordinated.",
+    "Homelab policy (2026-12-27): nothing waits for a human. Every update self-merges after CI, scripts/smoke.py checks the service after it deploys, and a failure is fixed forward, never rolled back. Two kinds of rule remain: allowedVersions where a tag bump cannot work at all (the new binary refuses the old data), and automerge:false on the three things where merging deploys nothing (ArgoCD, and the custom caddy and garmin-mcp images).",
     "No managerFilePatterns overrides here on purpose: Renovate MERGES those with its defaults rather than replacing them, so narrowing to apps/ and pico/ would have added nothing while implying a restriction that does not exist. The defaults already cover apps/*/Chart.yaml, apps/*/values.yaml, pico/*/compose.yaml, cilium/Chart.yaml, terraform/*.tf and .github/workflows/*.",
     "Renovate branches are validated by the infrastructure CI workflow before automerge. Helm archives are never committed: CI and ArgoCD rebuild the exact dependencies in Chart.lock, preventing a stale charts/*.tgz from shadowing a version bump.",
     "rebaseWhen is 'conflicted', not 'behind-base-branch'. With behind-base-branch, every merge left the remaining branches behind main, so Renovate had to rebase them before merging. These PRs touch disjoint files (one values.yaml or compose.yaml each), so they do not actually conflict, and the main ruleset does not require an up-to-date branch. 'conflicted' rebases only on a real conflict.",
@@ -80,16 +80,14 @@
         "/(^|\\/)mysql$/"
       ],
       "allowedVersions": "/^5\\.7(?:\\.|$)/",
-      "automerge": false,
       "addLabels": [
-        "database",
-        "manual-review"
+        "database"
       ],
       "prPriority": 20
     },
     {
       "description": [
-        "1. DATA LAYER — never self-merge. A bad Postgres/MySQL/MariaDB major means a restore, not a rollback. These open a PR and wait for Steve.",
+        "1. DATA LAYER: self-merges like everything else since 2026-12-27; the label is for filtering. pg-shared majors run CloudNativePG's in-place pg_upgrade (apps/databases starts a new backup path per major). MariaDB majors go through scripts/ha-auto-update.sh, which dumps the database first.",
         "Regex, not globs: depNames here are a mix of bare (`mysql`, `redis`, `cloudnative-pg`) and registry-qualified (`ghcr.io/immich-app/postgres`), and a `**mysql**` glob does not reliably match a name with no path separators. Substring regex matches both forms. Checked against the real dependency set — `phpmyadmin` does not collide."
       ],
       "matchDatasources": [
@@ -105,12 +103,17 @@
         "/valkey/",
         "/cloudnative-pg/"
       ],
-      "automerge": false,
       "addLabels": [
-        "database",
-        "manual-review"
+        "database"
       ],
       "prPriority": 10
+    },
+    {
+      "description": "1a. Immich's Postgres is a plain container on a raw data directory: a 17+ image refuses to start on 16's files, so a major here is a certain outage, not a risk. A major needs a dump and reload into a new directory; do that, then raise this bound.",
+      "matchPackageNames": [
+        "ghcr.io/immich-app/postgres"
+      ],
+      "allowedVersions": "/^16-/"
     },
     {
       "description": [
@@ -158,21 +161,26 @@
       "pinDigests": true
     },
     {
-      "description": "Home Assistant runtime updates require a verified backup and migration review.",
+      "description": "Home Assistant and Matter deploy through scripts/ha-auto-update.sh on pico (daily 06:45): pull, verified backup, compose up, smoke check.",
       "matchPackageNames": [
         "ghcr.io/home-assistant/home-assistant",
         "ghcr.io/home-assistant-libs/python-matter-server"
       ],
-      "automerge": false,
       "addLabels": [
-        "home-assistant",
-        "manual-review"
+        "home-assistant"
       ],
       "prPriority": 20
     },
     {
+      "description": "HA 2027.3 drops non-LTS MariaDB, and the recorder runs on 13.x (decision 2026-11-06: stay on 13.x until HA lists a 13.x LTS). Remove this bound once the database is on a version HA 2027.3 supports; see pico/homeassistant/compose.yaml.",
+      "matchPackageNames": [
+        "ghcr.io/home-assistant/home-assistant"
+      ],
+      "allowedVersions": "<2027.3.0"
+    },
+    {
       "description": [
-        "Portainer controls every git-backed pico stack and migrates portainer_data on startup, so its patch and minor updates automerge only after a 3-day soak, and never deploy through Portainer's own git polling.",
+        "Portainer controls every git-backed pico stack and migrates portainer_data on startup, so its updates (majors too) automerge only after a 3-day soak, and never deploy through Portainer's own git polling.",
         "The deploy is scripts/portainer-auto-update.sh on a pico systemd timer (06:30): it pulls first, takes a verified cold portainer_data backup, refuses to downgrade, and pages via Pushover if the new version is not healthy. Portainer's built-in AutoPatchSettings is disabled so that path is the only writer (it caused the 2026-09-05 downgrade outage)."
       ],
       "matchPackageNames": [
@@ -196,39 +204,7 @@
       "prPriority": 20
     },
     {
-      "description": "Portainer majors change the API and the stack model; keep them manual.",
-      "matchPackageNames": [
-        "/(^|\\/)portainer\\/portainer-ee$/"
-      ],
-      "matchUpdateTypes": [
-        "major"
-      ],
-      "automerge": false,
-      "addLabels": [
-        "manual-review"
-      ]
-    },
-    {
-      "description": "Critical platform major upgrades require manual review.",
-      "matchPackageNames": [
-        "/(^|\\/)vault$/",
-        "/vault-secrets-operator/",
-        "/(^|\\/)cilium$/",
-        "/tailscale-operator/",
-        "/(^|\\/)authentik$/"
-      ],
-      "matchUpdateTypes": [
-        "major"
-      ],
-      "automerge": false,
-      "addLabels": [
-        "critical",
-        "manual-review"
-      ],
-      "prPriority": 20
-    },
-    {
-      "description": "ArgoCD upgrades are manual because it reconciles the rest of the platform.",
+      "description": "ArgoCD: still held, because merging deploys nothing. The version is only applied by running bootstrap/argocd-init.sh with cluster access, so a self-merge would make git claim a version that is not running.",
       "matchPackageNames": [
         "argoproj/argo-cd"
       ],
