@@ -216,7 +216,7 @@ See `scripts/STATS_SERVER.md` for detailed setup and troubleshooting.
 **KUBECONFIG:** `~/.kube/oke-homelab.config`  
 **Access:** `export KUBECONFIG=~/.kube/oke-homelab.config` (or set per-command)  
 **Nodes:** 2× ARM workers across 2 fault domains (AD-1 FD-1, AD-1 FD-2)  
-**NLB public IP:** `<nlb-public-ip>` (reserved, survives NLB recreation, defined in `terraform/nlb.tf`)
+**NLB public IP:** `dig +short stevegore.au` (reserved, survives NLB recreation, defined in `terraform/nlb.tf`)
 
 **Namespaces and key workloads:**
 

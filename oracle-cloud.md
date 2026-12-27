@@ -43,7 +43,6 @@ materializes both `~/.oci/config` and `~/oci.pem`.
 | Created             | 2023-09-14                                                                                    |
 | Terminated          | 2026-05-26                                                                                    |
 | Private IP          | 10.0.0.127 (was)                                                                              |
-| Public IP           | `<old-ampere-public-ip>` (was — now detached; see Reserved IPs below)                                  |
 | Instance OCID       | `ocid1.instance.oc1.ap-sydney-1.anzxsljrxbp2yoqcuh4ka3eoi4novuompif6tkoiqij57zi7fxmh24b5q53a` |
 | Services            | **TERMINATED** — all services migrated to OKE. WireGuard replaced by Tailscale.              |
 | Boot volume         | Preserved (`--preserve-boot-volume true`); backup taken 2026-05-26.                           |
@@ -164,18 +163,21 @@ Note: `allow-wireguard`, `allow-all-egress`, `allow-ssh`, and `allow-http-https`
 
 | Name                   | IP              | Lifetime  | Attached to                          | State    |
 | ---------------------- | --------------- | --------- | ------------------------------------ | -------- |
-| caddy-nlb-reserved     | `<nlb-public-ip>`    | RESERVED  | OKE Caddy NLB (CCM-managed)         | ASSIGNED |
-| publicip20230914115348 | `<old-ampere-public-ip>` | EPHEMERAL | (none — detached when ampere terminated 2026-05-26) | UNASSIGNED |
-| (NAT gateway IP)       | `<nat-gateway-ip>`  | EPHEMERAL | NAT-Gateway-nebula                   | ASSIGNED |
+| caddy-nlb-reserved     | `dig +short stevegore.au` | RESERVED  | OKE Caddy NLB (CCM-managed)         | ASSIGNED |
+| (NAT gateway IP)       | see OCI console | EPHEMERAL | NAT-Gateway-nebula                   | ASSIGNED |
 
-`caddy-nlb-reserved` (`<nlb-public-ip>`) is a Terraform-managed reserved IP (`oci_core_public_ip.caddy_nlb` in `nlb.tf`). The Kubernetes CCM creates an NLB and attaches this IP to it when the Caddy `LoadBalancer` service is created. **Important:** when the OKE cluster is rebuilt, the CCM-created NLB is **not** automatically deleted. It must be manually removed so the reserved IP is freed for the new cluster's CCM:
+`caddy-nlb-reserved` is a Terraform-managed reserved IP (`oci_core_public_ip.caddy_nlb` in `nlb.tf`). The Kubernetes CCM creates an NLB and attaches this IP to it when the Caddy `LoadBalancer` service is created. **Important:** when the OKE cluster is rebuilt, the CCM-created NLB is **not** automatically deleted. It must be manually removed so the reserved IP is freed for the new cluster's CCM:
 
 ```bash
+NLB_IP=$(dig +short stevegore.au)   # DNS points at the reserved IP
+COMPARTMENT=$(oci network public-ip get --public-ip-address "$NLB_IP" --region ap-sydney-1 \
+  --query 'data."compartment-id"' --raw-output)
+
 # Check if IP is still assigned to an old NLB
-oci network public-ip get --public-ip-address <nlb-public-ip> --region ap-sydney-1 | grep lifecycle-state
+oci network public-ip get --public-ip-address "$NLB_IP" --region ap-sydney-1 | grep lifecycle-state
 # If ASSIGNED, find and delete the old NLB:
-oci nlb network-load-balancer list --compartment-id <compartment-ocid> --region ap-sydney-1 --all \
-  | python3 -c "import sys,json; [print(n['id'],n['display-name']) for n in json.load(sys.stdin)['data']['items'] if any(i.get('ip-address')=='<nlb-public-ip>' for i in n.get('ip-addresses',[]))]"
+oci nlb network-load-balancer list --compartment-id "$COMPARTMENT" --region ap-sydney-1 --all \
+  | python3 -c "import sys,json; [print(n['id'],n['display-name']) for n in json.load(sys.stdin)['data']['items'] if any(i.get('ip-address')=='$NLB_IP' for i in n.get('ip-addresses',[]))]"
 oci nlb network-load-balancer delete --network-load-balancer-id <ID> --region ap-sydney-1 --force
 ```
 
@@ -488,8 +490,8 @@ Every app namespace is default-deny: see [network-policies.md](network-policies.
 The first workload policy is the `apps/ttyd` CiliumNetworkPolicy guarding the
 public shell: ingress only from the Caddy pods on :8788, egress only to the
 public internet (`toCIDRSet 0.0.0.0/0` minus `denyCidrs` — RFC1918, link-local
-metadata, the Tailscale CGNAT range, and the kube API's public endpoint
-`<api-endpoint-public-ip>`; in-cluster identities are unmatchable by CIDR rules
+metadata, the Tailscale CGNAT range, and the kube API's public endpoint,
+from `kubectl config view --minify`; in-cluster identities are unmatchable by CIDR rules
 anyway). It replaced the previously inert k8s NetworkPolicy; the in-pod
 iptables egress lockdown stays as the engine-independent backstop. Verify live
 with `python3 scripts/verify-ttyd-hardening.py`.

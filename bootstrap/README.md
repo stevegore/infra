@@ -63,21 +63,25 @@ The node pool takes ~10 min to provision.
 
 ### 2. Clean up orphaned NLB
 
-When the old cluster is destroyed, the NLB that Kubernetes CCM created for the Caddy service is **not** automatically deleted (it's not Terraform-managed). It holds the reserved IP `<nlb-public-ip>`, blocking the new cluster's CCM from creating a new NLB.
+When the old cluster is destroyed, the NLB that Kubernetes CCM created for the Caddy service is **not** automatically deleted (it's not Terraform-managed). It holds the reserved IP, blocking the new cluster's CCM from creating a new NLB.
 
 ```bash
+NLB_IP=$(dig +short stevegore.au)   # DNS points at the reserved IP
+COMPARTMENT=$(oci network public-ip get --public-ip-address "$NLB_IP" --region ap-sydney-1 \
+  --query 'data."compartment-id"' --raw-output)
+
 # Check whether the reserved IP is still assigned
-oci network public-ip get --public-ip-address <nlb-public-ip> --region ap-sydney-1 \
+oci network public-ip get --public-ip-address "$NLB_IP" --region ap-sydney-1 \
   | python3 -c "import sys,json; d=json.load(sys.stdin)['data']; print(d['lifecycle-state'], d.get('assigned-entity-id','none'))"
 # → if "ASSIGNED" and entity-id is set, find and delete the old NLB:
 
 oci nlb network-load-balancer list \
-  --compartment-id $(grep compartment_ocid terraform/vars-imported.tf | grep -o '"[^"]*"' | tr -d '"') \
+  --compartment-id "$COMPARTMENT" \
   --region ap-sydney-1 --all \
   | python3 -c "
 import sys,json
 for n in json.load(sys.stdin)['data']['items']:
-    if any(ip.get('ip-address')=='<nlb-public-ip>' for ip in n.get('ip-addresses',[])):
+    if any(ip.get('ip-address')=='$NLB_IP' for ip in n.get('ip-addresses',[])):
         print('DELETE:', n['id'], n['display-name'])
 "
 # Then delete it:
@@ -196,7 +200,7 @@ Then approve and apply the job in the OCI Console or via CLI. This provisions:
 
 - VCN `nebula` (subnets, security lists, NSGs, gateways)
 - OKE cluster `homelab` (2 nodes, 2 fault domains, Always Free A1)
-- Reserved public IP `<nlb-public-ip>` (`oci_core_public_ip.caddy_nlb`)
+- Reserved public IP (`oci_core_public_ip.caddy_nlb`)
 - KMS vault + `vault-auto-unseal` key
 - Object Storage buckets (`vault-storage`, `infra-tfstate`, `caddy-acme`)
 - IAM dynamic group + policy for Vault's OCI KMS auto-unseal
