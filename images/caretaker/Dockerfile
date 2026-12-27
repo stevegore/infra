@@ -2,7 +2,7 @@
 # fails. Built by .github/workflows/build-caretaker.yml, deployed as the pico
 # stack `caretaker`. See pico/caretaker/README.md.
 FROM docker:29.10.2-cli@sha256:cc8dfc3346c62e18fef4a763004e6a4a09edbe23c2796b5a531bc416fea27439 AS docker
-FROM registry.k8s.io/kubectl:v1.36.8 AS kubectl
+FROM registry.k8s.io/kubectl:v1.38.0@sha256:7e9c684fa950b451d3e0a1a70f58ed5896873280819abdf83987bddbac65e9c5 AS kubectl
 
 FROM node:24.24.0-trixie-slim@sha256:fc3d17e5f2086c620cceb5410af6a7b1e44e6e3079865fbd991101784c896fe6
 # renovate: datasource=npm depName=@anthropic-ai/claude-code
