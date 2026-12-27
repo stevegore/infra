@@ -6,7 +6,7 @@
 # mount ~/code/infra itself: it contains the Vault root token.
 services:
   caretaker:
-    image: ghcr.io/stevegore/caretaker:latest@sha256:083596599b1bd2cf1627d75c935a1701b7641a91da74ce284f3c120af0f20f43
+    image: ghcr.io/stevegore/caretaker:latest@sha256:39211ac443314951b3244e3e0175e1675c72fec76a625a7ede9cb6cb65fdffec
     container_name: caretaker
     restart: unless-stopped
     init: true
