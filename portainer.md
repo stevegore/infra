@@ -2045,7 +2045,7 @@ bash ~/code/infra/scripts/vw-mysql-to-sqlite.sh
 | Photos | `/media/m2/photoprism`, `/media/m2/photos/other`, and in `/media/m2/immich/uploads`: `upload`, `library`, `profile`, `backups` | Backblaze B2 |
 
 The Immich folders were added 2026-12-27; until then its uploads and database
-dumps (`backups`, written 02:00, 14 kept) were in no backup. `thumbs` and
+dumps (`backups`, written 02:00, 3 kept) were in no backup. `thumbs` and
 `encoded-video` are left out because Immich can regenerate them. A folder that is
 not under one of these sources is not backed up.
 
