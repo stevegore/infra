@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 860" width="1200" height="860" role="img" aria-labelledby="t d" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif">
+<title id="t">Homelab overview</title>
+<desc id="d">Internet traffic enters a Kubernetes cluster on Oracle Cloud through Caddy and Authentik. A Tailscale network links the cluster to a home server and a Raspberry Pi. A Cloudflare Tunnel gives a second way in to the home server.</desc>
+<defs>
+<marker id="flow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#6cc7b8"/></marker>
+<marker id="mute" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#a9bcc4"/></marker>
+<marker id="gate" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#f0b95b"/></marker>
+<marker id="stop" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#f08a7a"/></marker>
+</defs>
+<rect width="1200" height="860" rx="14" fill="#0f1a24"/>
+<rect x="40" y="30" width="1120" height="56" rx="8" fill="#152532" stroke="#34505f" stroke-width="1.5"/>
+<text x="600" y="65" font-size="20" fill="#eef4f5" font-weight="600" text-anchor="middle">Internet</text>
+<path d="M230 86V188" fill="none" stroke="#6cc7b8" stroke-width="2.5" marker-end="url(#flow)"/>
+<text x="246" y="124" font-size="16" fill="#6cc7b8" font-weight="400" text-anchor="start">HTTPS</text>
+<path d="M1000 86V188" fill="none" stroke="#6cc7b8" stroke-width="2.5" marker-end="url(#flow)"/>
+<text x="984" y="124" font-size="16" fill="#6cc7b8" font-weight="400" text-anchor="end">Cloudflare Tunnel, second way in</text>
+<rect x="40" y="146" width="690" height="560" rx="12" fill="#152532" stroke="#34505f" stroke-width="1.5"/>
+<rect x="850" y="146" width="310" height="560" rx="12" fill="#152532" stroke="#34505f" stroke-width="1.5"/>
+<text x="710" y="176" font-size="20" fill="#eef4f5" font-weight="600" text-anchor="end">Kubernetes on Oracle Cloud</text>
+<path d="M230 86V210" fill="none" stroke="#6cc7b8" stroke-width="2.5" marker-end="url(#flow)"/>
+<path d="M1000 86V210" fill="none" stroke="#6cc7b8" stroke-width="2.5" marker-end="url(#flow)"/>
+<text x="1140" y="176" font-size="20" fill="#eef4f5" font-weight="600" text-anchor="end">Home</text>
+<rect x="64" y="214" width="300" height="96" rx="8" fill="#1d3242" stroke="#6cc7b8" stroke-width="1.5"/>
+<text x="82" y="246" font-size="19" fill="#eef4f5" font-weight="600" text-anchor="start">Caddy, 2 replicas</text>
+<text x="82" y="274" font-size="17" fill="#a9bcc4" font-weight="400" text-anchor="start">TLS and routing</text>
+<rect x="446" y="214" width="260" height="96" rx="8" fill="#1d3242" stroke="#f0b95b" stroke-width="1.5"/>
+<text x="464" y="246" font-size="19" fill="#eef4f5" font-weight="600" text-anchor="start">Authentik</text>
+<text x="464" y="274" font-size="17" fill="#a9bcc4" font-weight="400" text-anchor="start">Single sign-on</text>
+<path d="M368 262H442" fill="none" stroke="#f0b95b" stroke-width="2.5" marker-end="url(#gate)" marker-start="url(#gate)"/>
+<path d="M214 310V332H167V354" fill="none" stroke="#6cc7b8" stroke-width="2.5" marker-end="url(#flow)"/>
+<path d="M214 310V332H385V354" fill="none" stroke="#6cc7b8" stroke-width="2.5" marker-end="url(#flow)"/>
+<path d="M214 310V332H603V354" fill="none" stroke="#6cc7b8" stroke-width="2.5" marker-end="url(#flow)"/>
+<rect x="64" y="358" width="206" height="232" rx="8" fill="#1d3242" stroke="#34505f" stroke-width="1.5"/>
+<text x="82" y="390" font-size="19" fill="#eef4f5" font-weight="600" text-anchor="start">Platform</text>
+<text x="82" y="418" font-size="17" fill="#a9bcc4" font-weight="400" text-anchor="start">Argo CD</text>
+<text x="82" y="443" font-size="17" fill="#a9bcc4" font-weight="400" text-anchor="start">HashiCorp Vault</text>
+<text x="82" y="468" font-size="17" fill="#a9bcc4" font-weight="400" text-anchor="start">CloudNativePG</text>
+<text x="82" y="493" font-size="17" fill="#a9bcc4" font-weight="400" text-anchor="start">Cilium and Hubble</text>
+<text x="82" y="518" font-size="17" fill="#a9bcc4" font-weight="400" text-anchor="start">Tailscale operator</text>
+<text x="82" y="543" font-size="17" fill="#a9bcc4" font-weight="400" text-anchor="start">Uptime Kuma</text>
+<rect x="282" y="358" width="206" height="232" rx="8" fill="#1d3242" stroke="#34505f" stroke-width="1.5"/>
+<text x="300" y="390" font-size="19" fill="#eef4f5" font-weight="600" text-anchor="start">Apps</text>
+<text x="300" y="418" font-size="17" fill="#a9bcc4" font-weight="400" text-anchor="start">Vaultwarden</text>
+<text x="300" y="443" font-size="17" fill="#a9bcc4" font-weight="400" text-anchor="start">File sharing</text>
+<text x="300" y="468" font-size="17" fill="#a9bcc4" font-weight="400" text-anchor="start">Dashboards</text>
+<text x="300" y="493" font-size="17" fill="#a9bcc4" font-weight="400" text-anchor="start">Training stats</text>
+<text x="300" y="518" font-size="17" fill="#a9bcc4" font-weight="400" text-anchor="start">Public web shell</text>
+<text x="300" y="543" font-size="17" fill="#a9bcc4" font-weight="400" text-anchor="start">My own web apps</text>
+<rect x="500" y="358" width="206" height="232" rx="8" fill="#1d3242" stroke="#34505f" stroke-width="1.5"/>
+<text x="518" y="390" font-size="19" fill="#eef4f5" font-weight="600" text-anchor="start">For AI assistants</text>
+<text x="518" y="418" font-size="17" fill="#a9bcc4" font-weight="400" text-anchor="start">MCP servers that</text>
+<text x="518" y="443" font-size="17" fill="#a9bcc4" font-weight="400" text-anchor="start">let Claude work</text>
+<text x="518" y="468" font-size="17" fill="#a9bcc4" font-weight="400" text-anchor="start">with my own data</text>
+<rect x="64" y="614" width="642" height="68" rx="8" fill="#2a2a1f" stroke="#f0b95b" stroke-width="1.5"/>
+<text x="385" y="655" font-size="18" fill="#f0b95b" font-weight="600" text-anchor="middle">Default-deny network policy between every app</text>
+<rect x="874" y="214" width="262" height="206" rx="8" fill="#1d3242" stroke="#6cc7b8" stroke-width="1.5"/>
+<text x="892" y="246" font-size="19" fill="#eef4f5" font-weight="600" text-anchor="start">Home server</text>
+<text x="892" y="274" font-size="17" fill="#a9bcc4" font-weight="400" text-anchor="start">Home Assistant</text>
+<text x="892" y="299" font-size="17" fill="#a9bcc4" font-weight="400" text-anchor="start">Immich photos</text>
+<text x="892" y="324" font-size="17" fill="#a9bcc4" font-weight="400" text-anchor="start">Plex media</text>
+<text x="892" y="349" font-size="17" fill="#a9bcc4" font-weight="400" text-anchor="start">Portainer stacks</text>
+<text x="892" y="374" font-size="17" fill="#a9bcc4" font-weight="400" text-anchor="start">Standby password vault</text>
+<text x="892" y="399" font-size="17" fill="#a9bcc4" font-weight="400" text-anchor="start">Backups</text>
+<rect x="874" y="460" width="262" height="82" rx="8" fill="#1d3242" stroke="#34505f" stroke-width="1.5"/>
+<text x="892" y="492" font-size="19" fill="#eef4f5" font-weight="600" text-anchor="start">Raspberry Pi</text>
+<text x="892" y="520" font-size="17" fill="#a9bcc4" font-weight="400" text-anchor="start">Zigbee gateway</text>
+<path d="M1005 460V424" fill="none" stroke="#a9bcc4" stroke-width="2.5" marker-end="url(#mute)"/>
+<rect x="874" y="574" width="262" height="108" rx="8" fill="#1d3242" stroke="#34505f" stroke-width="1.5"/>
+<text x="892" y="606" font-size="19" fill="#eef4f5" font-weight="600" text-anchor="start">Caretaker</text>
+<text x="892" y="634" font-size="17" fill="#a9bcc4" font-weight="400" text-anchor="start">Claude Code, on call</text>
+<text x="892" y="659" font-size="17" fill="#a9bcc4" font-weight="400" text-anchor="start">for both sites</text>
+<path d="M734 330H846" fill="none" stroke="#6cc7b8" stroke-width="2.5" marker-end="url(#flow)" marker-start="url(#flow)"/>
+<text x="790" y="314" font-size="17" fill="#6cc7b8" font-weight="600" text-anchor="middle">Tailscale</text>
+<text x="790" y="358" font-size="16" fill="#a9bcc4" font-weight="400" text-anchor="middle">WireGuard</text>
+<path d="M385 706V758" fill="none" stroke="#a9bcc4" stroke-width="2.5" marker-end="url(#mute)"/>
+<path d="M1005 706V758" fill="none" stroke="#a9bcc4" stroke-width="2.5" marker-end="url(#mute)"/>
+<rect x="40" y="762" width="690" height="68" rx="8" fill="#152532" stroke="#34505f" stroke-width="1.5"/>
+<text x="385" y="803" font-size="17" fill="#eef4f5" font-weight="400" text-anchor="middle">Oracle managed: HSM key, object storage, MySQL, file storage</text>
+<rect x="850" y="762" width="310" height="68" rx="8" fill="#152532" stroke="#34505f" stroke-width="1.5"/>
+<text x="1005" y="803" font-size="17" fill="#eef4f5" font-weight="400" text-anchor="middle">Off-site backup storage</text>
+</svg>
