@@ -34,6 +34,9 @@ pico pages if the caretaker itself stops.
 It reads logs, and outsiders can write into logs. That is why the last row
 exists and why the cluster limits are enforced by the cluster.
 
+The commands Claude runs can see its own tokens (Claude, GitHub, Home Assistant,
+Portainer, cluster). If one may have leaked, rotate all five.
+
 ## Credentials
 
 Files in `~/.config/caretaker` on pico, mode 0600, read at each use:
@@ -59,3 +62,4 @@ Full output of the last 60 runs is in `/state/runs` in the container.
 Instructions to Claude: [`CARETAKER.md`](../../images/caretaker/CARETAKER.md).
 A change under `images/caretaker` is built by `build-caretaker.yml` and deployed
 by Renovate's digest PR.
+The image is public, like this repo: never bake a credential into it.
