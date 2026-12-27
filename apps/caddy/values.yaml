@@ -9,7 +9,7 @@ image:
   # Built from apps/caddy/Dockerfile, pushed to OCI Container Registry (Always Free, 5 GB).
   # The tag is written by .github/workflows/build-images.yml.
   repository: syd.ocir.io/sdajdczqv0qo/caddy
-  tag: "2.11.7-892c575-2"
+  tag: "2.11.9-f114880-4"
   pullPolicy: IfNotPresent
 
 # OCI Container Registry requires auth — create the secret out of band:
