@@ -3,7 +3,7 @@ services:
     # Built by stevegore/stravabot-rs CI (private GHCR package). Renovate bumps
     # the digest when CI pushes a new :latest; Portainer pulls with the
     # ghcr-stevegore registry credential (Vault kv/homelab/ghcr-read).
-    image: ghcr.io/stevegore/stravabot-rs:latest@sha256:293a403b62c2941b2f9a7f6dc73a6f1af19d6e4d3bddf6136b20ca9c11a3970a
+    image: ghcr.io/stevegore/stravabot-rs:latest@sha256:1c9dc879c02d714188b1f50b2c497d925497a2d380ef47d00f2dd5c375d6c726
     container_name: stravabot-rs
     restart: unless-stopped
     ports:
