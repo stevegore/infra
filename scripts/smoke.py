@@ -256,6 +256,11 @@ def check_login(container, *bad):
     need(not hit, f"logs say {hit!r}: needs a new login or a newer client")
 
 
+def check_caretaker():
+    # Healthy = its loop has run recently. It cannot report its own death.
+    running("caretaker")
+
+
 # name -> (containers whose replacement triggers it, check)
 PICO = {
     "homeassistant": (["homeassistant-app"], check_homeassistant),
@@ -286,7 +291,10 @@ PICO = {
     "icloudpd": (["icloudpd"], lambda: check_login("icloudpd", "Authentication required")),
     "icloudpd-kellesi": (["icloudpd-kellesi"],
                          lambda: check_login("icloudpd-kellesi", "Authentication required")),
+    "caretaker": (["caretaker"], check_caretaker),
 }
+# Checked by every --changed run, not only after a deploy.
+ALWAYS = {"caretaker"}
 
 # ---------------------------------------------------------------- OKE checks
 def check_vault():
@@ -326,7 +334,9 @@ SHARED = {"caddy", "cilium", "cloudnative-pg", "databases", "network-policies",
 def argo(app=""):
     base = os.environ.get("ARGOCD", "https://argocd.stevegore.au")
     tok = os.environ.get("ARGOCD_AUTH_TOKEN")
-    need(tok, "ARGOCD_AUTH_TOKEN not set")
+    if not tok:  # the caretaker on pico has a kubeconfig instead
+        return json.loads(sh("kubectl", "--request-timeout=15s", "-n", "argocd", "get", "applications",
+                             *([app] if app else []), "-o", "json"))
     return http_json(f"{base}/api/v1/applications{'/' + app if app else ''}",
                      {"Authorization": f"Bearer {tok}"})
 
@@ -386,10 +396,11 @@ def run_changed(wait, settle):
     state = json.loads(STATE.read_text()) if STATE.exists() else {}
     seen, failing, now = state.get("ids", {}), state.get("failing", {}), container_ids()
     todo = {n: fn for n, (cs, fn) in PICO.items()
-            if n in failing or any(now.get(c) != seen.get(c) for c in cs)}
+            if n in failing or n in ALWAYS or any(now.get(c) != seen.get(c) for c in cs)}
     if not todo:
         return 0
-    print(time.strftime("%F %T"), "checking", ", ".join(todo), flush=True)
+    if set(todo) != ALWAYS:
+        print(time.strftime("%F %T"), "checking", ", ".join(todo), flush=True)
     failed = run(todo, wait, settle)
     new = {n: e for n, e in failed.items() if n not in failing}
     fixed = [n for n in failing if n not in failed]

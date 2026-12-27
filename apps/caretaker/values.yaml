@@ -1,0 +1,3 @@
+# No pods here: the caretaker runs on pico (pico/caretaker). This is only its
+# account on the cluster.
+serviceAccount: caretaker

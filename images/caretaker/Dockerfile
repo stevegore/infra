@@ -1,0 +1,31 @@
+# Caretaker: runs scripts/smoke.py on a loop and starts Claude Code when a check
+# fails. Built by .github/workflows/build-caretaker.yml, deployed as the pico
+# stack `caretaker`. See pico/caretaker/README.md.
+FROM docker:29.10.2-cli AS docker
+FROM registry.k8s.io/kubectl:v1.36.8 AS kubectl
+
+FROM node:24.24.0-trixie-slim
+# renovate: datasource=npm depName=@anthropic-ai/claude-code
+ARG CLAUDE_CODE_VERSION=2.1.358
+# renovate: datasource=github-releases depName=cli/cli
+ARG GH_VERSION=2.108.0
+
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends ca-certificates curl git jq python3 python3-yaml procps ripgrep \
+ && rm -rf /var/lib/apt/lists/* \
+ && curl -fsSL "https://github.com/cli/cli/releases/download/v${GH_VERSION}/gh_${GH_VERSION}_linux_amd64.tar.gz" \
+    | tar xz -C /usr/local/bin --strip-components=2 "gh_${GH_VERSION}_linux_amd64/bin/gh" \
+ && npm install -g "@anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}" \
+ && npm cache clean --force \
+ && useradd --uid 1001 --create-home --shell /bin/bash caretaker
+
+COPY --from=docker /usr/local/bin/docker /usr/local/bin/docker
+COPY --from=docker /usr/local/libexec/docker/cli-plugins/docker-compose /usr/local/libexec/docker/cli-plugins/docker-compose
+COPY --from=kubectl /bin/kubectl /usr/local/bin/kubectl
+COPY caretaker.py guard.py settings.json CARETAKER.md /app/
+
+ENV DISABLE_AUTOUPDATER=1 PYTHONUNBUFFERED=1
+HEALTHCHECK --interval=60s --timeout=10s --start-period=120s \
+  CMD python3 /app/caretaker.py healthy
+# Root only so it can read the token files; Claude itself runs as uid 1001.
+CMD ["python3", "/app/caretaker.py"]
