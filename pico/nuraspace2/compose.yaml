@@ -6,7 +6,7 @@ services:
     # the image). Renovate bumps the digest outside the 05:50-06:00 race and
     # 19:00-20:00 advance windows; Portainer pulls with the ghcr-stevegore
     # credential.
-    image: ghcr.io/stevegore/nuraspace:latest@sha256:080e1e4cc59dec243fdf408e65e52dece02a785866d158757c351a246cebe946
+    image: ghcr.io/stevegore/nuraspace:latest@sha256:79c000e93db09e98a38549865cf416537381d0545de6ab174f4b99d9802db68f
     ports:
       - 8111:5000
     environment:
