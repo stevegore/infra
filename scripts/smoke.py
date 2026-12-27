@@ -361,6 +361,18 @@ def check_oke(app):
 
 
 # -------------------------------------------------------------------- runner
+def argo_names(wait):
+    """App names, retried: in CI this goes through Caddy, which may be restarting."""
+    deadline = time.time() + wait
+    while True:
+        try:
+            return {i["metadata"]["name"] for i in argo()["items"]}
+        except OSError:  # URLError and timeouts
+            if time.time() >= deadline:
+                raise
+        time.sleep(10)
+
+
 def run_one(fn, wait, settle):
     """Pass = two passes `settle` seconds apart, so a crash loop can't sneak by."""
     deadline, last = time.time() + wait, "?"
@@ -450,7 +462,7 @@ def main():
         unknown = set(a.only) - set(PICO)
         checks = {n: fn for n, (_, fn) in PICO.items() if (n in a.only if a.only else n not in SUSPENDED)}
     else:
-        apps = {i["metadata"]["name"] for i in argo()["items"]}
+        apps = argo_names(a.wait)
         want = set(a.only) if a.only and not SHARED & set(a.only) else apps
         unknown = set(a.only) - apps
         checks = {n: (lambda n=n: check_oke(n)) for n in sorted(want & apps)}
