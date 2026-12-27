@@ -23,6 +23,9 @@ forward** (newer version or config change through git), never rolled back.
 
 Everything routes through this repo except the HACS automation and apt.
 
+When a check fails, the [caretaker](pico/caretaker/README.md) on pico starts Claude
+Code to find the cause and fix it, and messages Steve with the result.
+
 ---
 
 ## 1. Renovate

@@ -1,0 +1,30 @@
+# Watches pico and OKE with scripts/smoke.py and starts Claude Code when a check
+# fails. What it may do, and how to stop it: README.md in this folder.
+#
+# Credentials are files, not stack env. ~/.config/caretaker (0700) holds
+# claude.token, github.token, kubeconfig and the two pushover.* values. Never
+# mount ~/code/infra itself: it contains the Vault root token.
+services:
+  caretaker:
+    image: ghcr.io/stevegore/caretaker:latest@sha256:083596599b1bd2cf1627d75c935a1701b7641a91da74ce284f3c120af0f20f43
+    container_name: caretaker
+    restart: unless-stopped
+    init: true
+    # The checks probe published ports on localhost.
+    network_mode: host
+    environment:
+      TZ: Australia/Sydney
+      DOCKER_GID: "998"
+    volumes:
+      # Root on pico in practice. Decided 2026-12-27; see README.md.
+      - /var/run/docker.sock:/var/run/docker.sock
+      - /home/steve/.config/caretaker:/run/caretaker:ro
+      - /home/steve/code/infra/home-assistant.token:/run/tokens/home-assistant.token:ro
+      - /home/steve/code/infra/portainer.token:/run/tokens/portainer.token:ro
+      - state:/state
+    mem_limit: 3g
+    cpus: 2
+    logging:
+      driver: journald
+volumes:
+  state:
