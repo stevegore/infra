@@ -16,9 +16,9 @@
 
 | Name                     | Value         | Proxied | Notes                                       |
 | ------------------------ | ------------- | ------- | ------------------------------------------- |
-| stevegore.au             | 159.13.44.68  | No      | Root domain → OKE NLB (Caddy)               |
-| *.stevegore.au           | 159.13.44.68  | No      | Wildcard → OKE NLB (Caddy)                  |
-| argocd.stevegore.au      | 159.13.44.68  | No      | → OKE NLB (Caddy → ArgoCD in-cluster)       |
+| stevegore.au             | `<nlb-public-ip>`  | No      | Root domain → OKE NLB (Caddy)               |
+| *.stevegore.au           | `<nlb-public-ip>`  | No      | Wildcard → OKE NLB (Caddy)                  |
+| argocd.stevegore.au      | `<nlb-public-ip>`  | No      | → OKE NLB (Caddy → ArgoCD in-cluster)       |
 
 `uptime.stevegore.au` and `hubble.stevegore.au` are covered by the wildcard `*.stevegore.au` A record, so no separate Cloudflare DNS record is required unless we later want host-specific proxy or TTL settings.
 
@@ -41,7 +41,7 @@ handshake. The supported path is gRPC-Web over the normal vhost — see
 **The DNS wildcard and the Caddy wildcard cover different depths — verified
 2026-07-25.** Cloudflare answers *any* depth from the `*.stevegore.au` record,
 including multi-label names, even where a closer node exists (`a.b.stevegore.au`
-→ `159.13.44.68`, despite `argocd.stevegore.au` being a real record). Caddy's
+→ `<nlb-public-ip>`, despite `argocd.stevegore.au` being a real record). Caddy's
 `*.stevegore.au` site block matches a **single** label only. So a multi-label
 name resolves, reaches Caddy, finds no vhost and no certificate, and fails the
 handshake:
@@ -57,10 +57,10 @@ multi-label is published — `grpc.argocd.stevegore.au` was the only one. If a
 deeper name is ever needed, give it an explicit vhost or add a
 `*.<sub>.stevegore.au` block; do not assume the catch-all covers it.
 
-**Reserved IP:** `159.13.44.68` — OCI NLB reserved public IP (OCID in `terraform/nlb.tf`). Survives NLB recreation.
+**Reserved IP:** `<nlb-public-ip>` — OCI NLB reserved public IP (OCID in `terraform/nlb.tf`). Survives NLB recreation.
 
 **Cloudflare proxy — deliberately OFF for the OKE origin (decided 2026-07-25).**
-Everything on `159.13.44.68` is DNS-only: the origin IP is public, and there is
+Everything on `<nlb-public-ip>` is DNS-only: the origin IP is public, and there is
 no Cloudflare WAF/DDoS layer in front of Caddy. This is a conscious trade, not an
 oversight — the proxy is only wanted for Vaultwarden's `bw2.stevegore.au`, where
 it comes for free because a `cfargotunnel.com` CNAME *must* be proxied.
@@ -98,7 +98,7 @@ Two consequences worth remembering before changing this:
 ```text
 Internet
     │
-    ├─── *.stevegore.au ──────────► 159.13.44.68 (OCI NLB, reserved IP)
+    ├─── *.stevegore.au ──────────► <nlb-public-ip> (OCI NLB, reserved IP)
     │                                    │
     │                                    └─► Caddy (OKE Deployment, 2 replicas, anti-affinity)
     │                                            │
@@ -189,7 +189,7 @@ stable Tailscale address.
 
 ## Service → Domain Mapping
 
-All services proxied through Caddy on OKE (NLB → 159.13.44.68).
+All services proxied through Caddy on OKE (NLB → `<nlb-public-ip>`).
 
 **In-cluster (OKE) services:**
 

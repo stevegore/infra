@@ -10,7 +10,7 @@ Deploy a new HashiCorp Vault instance at **vault.stevegore.au** on Oracle Cloud 
 | **MicroK8s** | ✅ Running | Already on ampere-ubuntu |
 | **ArgoCD** | ✅ Running | argocd.stevegore.au (NodePort 32392) |
 | **Caddy** | ✅ Running | Systemd service at `/etc/caddy/Caddyfile` (not K8s) |
-| **DNS** | ✅ Configured | Wildcard `*.stevegore.au → 158.178.136.162` |
+| **DNS** | ✅ Configured | Wildcard `*.stevegore.au → <old-ampere-public-ip>` |
 | **Old Vault** | ⚠️ Running | pico:8202 (Docker, file storage, manual unseal) |
 | **OCI CLI** | ✅ Configured | `~/.oci/config` with compartment `main` |
 
@@ -199,7 +199,7 @@ vault:
 
 ## DNS Note
 
-**No DNS changes required** – Wildcard `*.stevegore.au` already points to ampere-ubuntu (158.178.136.162). Caddy configuration change handles the routing.
+**No DNS changes required** – Wildcard `*.stevegore.au` already points to ampere-ubuntu (`<old-ampere-public-ip>`). Caddy configuration change handles the routing.
 
 ## Rollback Plan
 

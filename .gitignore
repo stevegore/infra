@@ -35,3 +35,6 @@ pico/upgrade-26.04-state/
 
 # Raspberry Pi login credentials (plaintext password). Never commit.
 pi.creds
+
+# Private lookup for the placeholders in the docs (real addresses). Never commit.
+*.local.md

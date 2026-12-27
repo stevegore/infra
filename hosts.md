@@ -6,6 +6,7 @@
 | ---------------------- | -------------------- |
 | pico                    | Mac SSH alias → Tailscale `100.98.212.71` |
 | pico.local             | Pico (192.168.4.120) |
+| `nuc`                  | Windows NUC (192.168.4.89), RDP only (3389). Tailscale `100.104.220.2` / `nuc.chipmunk-fir.ts.net`, node key expires 2027-06-23 unless key expiry is disabled |
 | `raspberrypi` / `pi@raspberrypi.local` | Raspberry Pi 3B+ (192.168.4.61), deCONZ Zigbee gateway, key auth via `~/.ssh/raspberrypi_ed25519` — see details below |
 
 ## Cloud / Remote Servers
@@ -48,6 +49,24 @@ GitHub-authorized SSH key, so do not change `origin` back to a
   - Hostname in admin: `pico`
   - `--accept-routes` enabled (receives `10.0.1.0/24` OCI subnet route from `oke-connector` for MySQL HeatWave access)
   - Subnet routes: `192.168.4.0/24` can be advertised if OKE ever needs to reach home LAN devices (not currently required)
+  - **Node key expiry: disabled** (since 2026-11-20; admin console → Machines → pico). If
+    pico is ever re-registered as a new device, disable it again on the new one.
+    On 2026-11-20 at 12:40 the key expired: tailscaled logged `netmap expiry timer triggered`
+    → `Switching ipn state Running -> NeedsLogin` and zeroed its private key. pico dropped
+    off the tailnet, so OKE Caddy's `ts-pico-*` egress proxies returned 502s/timeouts for
+    every pico service — ~24 Uptime Kuma monitors (Plex, Immich, HA via Caddy, Portainer,
+    *arrs, ping/SSH, …) went DOWN at once. Outage ran until ~13:35, when pico was re-authed.
+    Tell-tale: OKE-hosted monitors and `hass2` (Cloudflare Tunnel) stay green while every
+    Caddy→pico route fails; `tailscale status` on pico prints `Logged out.` and the journal
+    repeats `no private key`. The `10.0.1.0/24` route is lost too, so the hourly
+    `vw-mysql-to-sqlite` sync fails for the duration.
+
+    Fix (sudo needs a password, so run it interactively), then open the printed login URL:
+    ```bash
+    ssh -t pico.local sudo tailscale up --accept-routes
+    ```
+    Re-auth keeps the same device, so no route re-approval is needed. `AdvertiseRoutes: null`
+    in `tailscale debug prefs` is expected — pico advertises nothing.
   - **Known fault: MagicDNS dies host-wide, intermittently.** NetworkManager is set
     `dns=default` + `rc-manager=file`, and `/etc/resolv.conf` is a symlink into
     systemd-resolved's runtime dir — so NM follows the symlink and overwrites
@@ -159,7 +178,7 @@ See `scripts/STATS_SERVER.md` for detailed setup and troubleshooting.
 
 ---
 
-### raspberrypi (192.168.4.61, IPv6 2403:5812:e2fc:0:ba27:ebff:fe5a:ad5c)
+### raspberrypi (192.168.4.61)
 
 **Purpose:** Zigbee gateway only — deCONZ + ConBee II for the light switches. It stays on the Pi because pico is out of range of the Zigbee mesh. Build, update and recovery runbook: [`raspberrypi/README.md`](raspberrypi/README.md).
 **Hardware:** Raspberry Pi 3 Model B Plus Rev 1.3, 1 GB RAM
@@ -197,7 +216,7 @@ See `scripts/STATS_SERVER.md` for detailed setup and troubleshooting.
 **KUBECONFIG:** `~/.kube/oke-homelab.config`  
 **Access:** `export KUBECONFIG=~/.kube/oke-homelab.config` (or set per-command)  
 **Nodes:** 2× ARM workers across 2 fault domains (AD-1 FD-1, AD-1 FD-2)  
-**NLB public IP:** `159.13.44.68` (reserved, survives NLB recreation, defined in `terraform/nlb.tf`)
+**NLB public IP:** `<nlb-public-ip>` (reserved, survives NLB recreation, defined in `terraform/nlb.tf`)
 
 **Namespaces and key workloads:**
 
