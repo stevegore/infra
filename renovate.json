@@ -68,9 +68,29 @@
         "# renovate: datasource=(?<datasource>[^ ]+) depName=(?<depName>[^\\n]+)\\nARGOCD_VERSION=\\\"(?<currentValue>[^\\\"]+)\\\""
       ],
       "versioningTemplate": "semver"
+    },
+    {
+      "description": "Tools installed by version in images/*/Dockerfile.",
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/^images/[^/]+/Dockerfile$/"
+      ],
+      "matchStrings": [
+        "# renovate: datasource=(?<datasource>[^ ]+) depName=(?<depName>[^\\n]+)\\nARG [A-Z_]+_VERSION=(?<currentValue>[^\\s]+)"
+      ],
+      "extractVersionTemplate": "^v?(?<version>.+)$"
     }
   ],
   "packageRules": [
+    {
+      "description": "Claude Code in the caretaker image releases almost daily; each bump rebuilds and redeploys the container, so take one a week.",
+      "matchPackageNames": [
+        "@anthropic-ai/claude-code"
+      ],
+      "schedule": [
+        "before 6am on monday"
+      ]
+    },
     {
       "description": "Huginn's existing data directory is MySQL 5.7 format. Never propose a direct current-major jump; changing this boundary requires a staged logical migration and a matching CI guard update.",
       "matchFileNames": [

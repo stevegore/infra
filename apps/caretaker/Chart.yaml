@@ -1,0 +1,5 @@
+apiVersion: v2
+name: caretaker
+description: Cluster access for the caretaker container on pico (read, restart, sync)
+type: application
+version: 0.1.0

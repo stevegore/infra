@@ -1,0 +1,79 @@
+{{- /* RBAC cannot say "restart but not edit". Without these, `patch deployments`
+       could mount any Secret into a pod and print it to the log, and `patch
+       applications` could deploy any manifest. */ -}}
+{{- $user := printf "system:serviceaccount:%s:%s" .Release.Namespace .Values.serviceAccount -}}
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicy
+metadata:
+  name: caretaker-restart-only
+spec:
+  failurePolicy: Fail
+  matchConstraints:
+    resourceRules:
+      - apiGroups: [apps]
+        apiVersions: [v1]
+        operations: [CREATE, UPDATE]
+        resources: [deployments, statefulsets, daemonsets]
+  matchConditions:
+    - name: is-caretaker
+      expression: request.userInfo.username == {{ $user | squote }}
+  variables:
+    - name: new
+      expression: object.spec.template.metadata.?annotations.orValue({})
+    - name: old
+      expression: "oldObject == null ? {} : oldObject.spec.template.metadata.?annotations.orValue({})"
+  validations:
+    - expression: oldObject != null && object.spec.template.spec == oldObject.spec.template.spec
+      message: The caretaker may only restart workloads, not change them.
+    - expression: >-
+        oldObject != null && object.spec.selector == oldObject.spec.selector &&
+        object.spec.template.metadata.?labels == oldObject.spec.template.metadata.?labels &&
+        object.spec.?replicas == oldObject.spec.?replicas
+      message: The caretaker may not change labels, selectors or replicas.
+    - expression: >-
+        variables.new.all(k, k == 'kubectl.kubernetes.io/restartedAt' ||
+        (k in variables.old && variables.old[k] == variables.new[k]))
+      message: The caretaker may only set the restartedAt annotation.
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata:
+  name: caretaker-restart-only
+spec:
+  policyName: caretaker-restart-only
+  validationActions: [Deny]
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicy
+metadata:
+  name: caretaker-sync-only
+spec:
+  failurePolicy: Fail
+  matchConstraints:
+    resourceRules:
+      - apiGroups: [argoproj.io]
+        apiVersions: ["*"]
+        operations: [CREATE, UPDATE]
+        resources: [applications]
+  matchConditions:
+    - name: is-caretaker
+      expression: request.userInfo.username == {{ $user | squote }}
+  validations:
+    - expression: oldObject != null && object.spec == oldObject.spec
+      message: The caretaker may sync applications, not change them.
+    # A sync operation can carry its own manifests or source.
+    - expression: >-
+        !has(object.operation) || (has(object.operation.sync) &&
+        !has(object.operation.sync.manifests) && !has(object.operation.sync.source) &&
+        !has(object.operation.sync.sources) && !has(object.operation.sync.syncOptions) &&
+        !has(object.operation.sync.syncStrategy) &&
+        object.operation.sync.?revision.orValue('HEAD') in ['HEAD', 'main'])
+      message: The caretaker may only sync what is on main.
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata:
+  name: caretaker-sync-only
+spec:
+  policyName: caretaker-sync-only
+  validationActions: [Deny]
