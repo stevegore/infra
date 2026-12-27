@@ -28,7 +28,7 @@ services:
   # restrict the API) made it root on this host. This proxy answers read-only
   # container listing only. config/docker.yaml points at docker-proxy:2375.
   docker-proxy:
-    image: tecnativa/docker-socket-proxy:latest@sha256:2cfd6b651b35e7721f16a1c7920e2892ba1d24f534c66395881e3777b6335774
+    image: tecnativa/docker-socket-proxy:latest@sha256:db498882be4d6725fecebfe4654e69738ace919c783702d7116dd650aeeda57a
     container_name: homepage-docker-proxy
     restart: unless-stopped
     environment:
