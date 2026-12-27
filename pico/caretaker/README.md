@@ -29,6 +29,7 @@ pico pages if the caretaker itself stops.
 | Home Assistant, Portainer | Full API | - |
 | OKE | Read all but Secrets; delete pods; restart workloads; sync apps | RBAC and admission policies in [`apps/caretaker`](../../apps/caretaker) |
 | This repo | Auto-merging PRs | The GitHub token's scope |
+| Steve's other repos | PRs it merges once their CI passes (allowed 2026-12-27) | The GitHub token's scope |
 | Vault, Terraform, deleting volumes, databases or backups | None | Its instructions and [`guard.py`](../../images/caretaker/guard.py), which is a firm rule, not a barrier: root on pico could get round it |
 
 It reads logs, and outsiders can write into logs. That is why the last row
@@ -44,7 +45,7 @@ Files in `~/.config/caretaker` on pico, mode 0600, read at each use:
 | File | What | Rotate |
 | --- | --- | --- |
 | `claude.token` | From `claude setup-token` | Yearly |
-| `github.token` | Fine-grained PAT, `stevegore/infra` only: Contents, Pull requests, Workflows read+write; Actions read | On expiry |
+| `github.token` | Fine-grained PAT for `stevegore/infra` and the app repos it may fix: Contents, Pull requests, Workflows read+write; Actions read | On expiry |
 | `kubeconfig` | ServiceAccount `caretaker/caretaker` | Delete Secret `caretaker-token` in ns `caretaker`, rebuild the file |
 | `pushover.token`, `pushover.user` | Copies of Vault `kv/homelab/pushover` | With Vault |
 
