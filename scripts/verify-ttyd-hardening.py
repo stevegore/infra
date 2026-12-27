@@ -48,7 +48,9 @@ class WebSocket:
 
     def __init__(self, host, port, path, origin, subproto="tty", timeout=1.0):
         raw = socket.create_connection((host, port), timeout=10)
-        self.sock = ssl.create_default_context().wrap_socket(raw, server_hostname=host)
+        ctx = ssl.create_default_context()
+        ctx.minimum_version = ssl.TLSVersion.TLSv1_2  # older Pythons default to 1.0
+        self.sock = ctx.wrap_socket(raw, server_hostname=host)
         key = os.urandom(16).hex()
         req = (
             f"GET {path} HTTP/1.1\r\n"
