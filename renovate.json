@@ -263,9 +263,9 @@
     },
     {
       "description": [
-        "9. The helm binary CI validates with must track the one ArgoCD renders with (Helm 3). This is not a workflow-tooling bump like the rest of rule 6: it changes what `scripts/validate-version-upgrades.sh` actually tests.",
-        "Renovate's github-actions manager reads azure/setup-helm's `version:` input as the `helm` dep (packageName helm/helm, depType uses-with). PR #52 grouped it into 'github actions', which automerges, and it went v3.21.3 -> v4.2.3 on 2026-08-03 (commit b7bb4ca). CI validated Helm 4 against a Helm 3 renderer until 2026-08-10.",
-        "The cap is on the major only, deliberately: Helm 3.x patches still flow through the weekly actions group untouched. Lift allowedVersions and the pin in .github/workflows/validate.yml together, once ArgoCD renders with Helm 4 and the Authentik repository regression noted there is resolved."
+        "9. The helm binary CI validates with must stay on the minor ArgoCD bundles, because ArgoCD renders what gets deployed. This is not a workflow-tooling bump like the rest of rule 6: it changes what `scripts/validate-version-upgrades.sh` actually tests.",
+        "Renovate's github-actions manager reads azure/setup-helm's `version:` input as the `helm` dep (packageName helm/helm, depType uses-with) and groups it into 'github actions', which automerges. Uncapped, PR #52 moved CI to Helm 4 in 2026-08 while ArgoCD still rendered with Helm 3; then the `<4.0.0` cap left CI on Helm 3 after ArgoCD 3.5 moved to Helm 4.",
+        "Patches flow through the weekly actions group. Raise allowedVersions when an ArgoCD upgrade brings a newer Helm minor: HELM_VERSION in argo-cd's hack/tool-versions.sh at the release tag (3.5.x = 4.2.1, 3.6.7 = 4.3.3)."
       ],
       "matchManagers": [
         "github-actions"
@@ -273,7 +273,7 @@
       "matchPackageNames": [
         "helm/helm"
       ],
-      "allowedVersions": "<4.0.0"
+      "allowedVersions": "<4.4.0"
     },
     {
       "description": [
