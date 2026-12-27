@@ -8,6 +8,7 @@
 #
 # IPv4 to containers is DNATed through FORWARD, so it is filtered in DOCKER-USER;
 # host and host-network listeners, and all IPv6 (Docker IPv6 is off), in INPUT.
+# IPv6 FORWARD is hooked too: pico forwards IPv6 as a Tailscale exit node.
 # Only NEW connections are dropped: replies to outbound traffic are unaffected.
 # tailscale0 and the Docker bridges are never matched.
 #
@@ -33,7 +34,8 @@ unhook() {
 }
 
 remove() {
-  unhook iptables INPUT; unhook iptables DOCKER-USER; unhook ip6tables INPUT
+  unhook iptables INPUT; unhook iptables DOCKER-USER
+  unhook ip6tables INPUT; unhook ip6tables FORWARD
   local tool
   for tool in iptables ip6tables; do
     $tool -F "$CHAIN" 2>/dev/null || true
@@ -80,6 +82,7 @@ apply() {
   iptables -I INPUT -j "$CHAIN"
   iptables -I DOCKER-USER -j "$CHAIN"
   ip6tables -I INPUT -j "$CHAIN"
+  ip6tables -I FORWARD -j "$CHAIN"
   echo "applied: ${UPLINKS[*]} accept new connections from $LAN_V4 and the local IPv6 prefixes; $VPN_IF accepts none"
 }
 

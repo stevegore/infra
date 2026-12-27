@@ -176,6 +176,18 @@ access to pico now use two deliberately separate names:
 Use `ssh pico` from Steve's Mac. Use `pico.local` only when a service explicitly
 needs the direct LAN/mDNS path.
 
+### `pico.local` stops resolving
+
+Tailscale does not handle `.local` names; macOS resolves them with mDNS. On
+2026-12-27 the cause was on pico: avahi logged `Host name conflict, retrying with
+pico-2` and answered only to `pico-2.local`. pico is on the LAN through both
+`enp3s0` and `wlp4s0`, so avahi most likely heard its own announcements.
+`scripts/setup-pico-network.sh` limits avahi to `enp3s0`. To check:
+
+```bash
+ssh pico 'journalctl -u avahi-daemon | grep "Host name" | tail -3'
+```
+
 ### macOS MagicDNS issue observed 2026-08-01
 
 Tailscale 1.98.9 on the Mac advertised `chipmunk-fir.ts.net` and reported
