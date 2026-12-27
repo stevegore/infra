@@ -7,6 +7,8 @@ services:
     image: ghcr.io/stevegore/goldenboards:latest@sha256:c5078ee16288d8a84dcd35e88d621b799f9e05166884e8fd12e4b3429aff9217
     environment:
       TZ: Australia/Sydney
+      PUSHOVER_TOKEN: ${PUSHOVER_TOKEN}
+      PUSHOVER_USER: ${PUSHOVER_USER}
     restart: unless-stopped
     volumes:
       - /var/goldenboards:/var/goldenboards    

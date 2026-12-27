@@ -1243,6 +1243,8 @@ services:
     image: ghcr.io/stevegore/goldenboards:latest@sha256:…   # Renovate-pinned
     environment:
       TZ: Australia/Sydney
+      PUSHOVER_TOKEN: ${PUSHOVER_TOKEN}
+      PUSHOVER_USER: ${PUSHOVER_USER}
     restart: unless-stopped
     volumes:
       - /var/goldenboards:/var/goldenboards
@@ -1267,8 +1269,8 @@ to **private** GHCR; nothing is built on pico any more.
 Source: `stevegore/goldenboards` (private). The image that ran until 2026-11-06
 had been built on 2025-02-14 from **uncommitted** changes in pico's
 `~/code/goldenboards`; those were committed as `6303188` so CI builds what was
-deployed. The Pushover token is still hardcoded in `notification.go` (private
-repo, private image).
+deployed. The Pushover credentials
+are stack environment variables in Portainer (`PUSHOVER_TOKEN`, `PUSHOVER_USER`).
 
 **Purpose:** Golden Boards application (custom Go binary)  
 **Ports:** None exposed  

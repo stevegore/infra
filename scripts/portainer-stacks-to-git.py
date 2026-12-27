@@ -87,6 +87,7 @@ REQUIRED_ENV = {
     "icloudpd": ["ICLOUD_USERNAME"],
     "icloudpd-kellesi": ["ICLOUD_USERNAME"],
     "ig-gallery": ["GALLERY_ADMIN_KEY"],
+    "goldenboards": ["PUSHOVER_TOKEN", "PUSHOVER_USER"],
 }
 
 
