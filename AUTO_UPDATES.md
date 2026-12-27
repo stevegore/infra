@@ -73,7 +73,7 @@ the existing data or database. Renovate offers nothing past the limit.
 | Immich Postgres stays on 16 | Plain container on a raw data directory; 17+ will not start on it | Dump and reload into a new directory |
 | Home Assistant `<2027.3` | 2027.3 drops non-LTS MariaDB and the recorder is on 13.x | Move the database to a version HA lists as supported |
 | Huginn MySQL stays on 5.7 | 5.7 data directory (stack retired) | n/a |
-| Helm in CI `<4` | Must match the Helm that ArgoCD renders with | Move with ArgoCD 3.6 |
+| Helm in CI `<4.4` | Must stay on the Helm minor ArgoCD bundles (3.5.x = 4.2.1, 3.6.7 = 4.3.3) | Raise when an ArgoCD upgrade brings a newer Helm minor |
 
 pg-shared has no limit: CloudNativePG runs `pg_upgrade` in place, and
 `apps/databases/templates/_helpers.tpl` gives each new major its own backup path
