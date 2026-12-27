@@ -116,7 +116,9 @@ jobs:
             # A 400 means ArgoCD's own auto-sync got there first, which is the
             # same operation, so wait for that one. The Healthy check below still
             # decides whether this app passed.
-            code=$(curl -sS -o /tmp/sync.json -w '%{http_code}' -H "$auth" -H 'Content-Type: application/json' \
+            # Retried because a Caddy rollout drops this connection too. A repeat
+            # of a request that did arrive is the 400 case below.
+            code=$(curl -sS --retry 6 --retry-delay 5 --retry-connrefused --retry-all-errors -o /tmp/sync.json -w '%{http_code}' -H "$auth" -H 'Content-Type: application/json' \
               -X POST "$ARGOCD/api/v1/applications/$app/sync" -d '{"prune": true}')
             case "$code" in
               2*) ;;
