@@ -528,7 +528,7 @@ Both now have two Pushover connections against the "Homelab notification" app
 
 | Connection | Events | Pushover priority |
 | --- | --- | --- |
-| `Pushover — Action Required` | `onManualInteractionRequired` | 1 (High) |
+| `Pushover — Import blocked (check Activity → Queue)` | `onManualInteractionRequired` | 1 (High) |
 | `Pushover — Health` | `onHealthIssue`, `onHealthRestored` | 0 (Normal) |
 
 `onManualInteractionRequired` is the exact event this incident was silently
@@ -539,6 +539,13 @@ deliberately **off** to keep the channel actionable.
 
 Sonarr v4's Pushover connection has no separate `onDownloadFailure` /
 `onImportFailure` — those are folded into `onManualInteractionRequired`.
+
+**What "Manual Interaction Required" means:** a download finished but Sonarr/Radarr
+won't import it into `/srv` until someone decides. Go to Activity → Queue, hover
+over the warning for the reason, then either Manual Import it or remove it from
+the client and blocklist it. The push title is hard-coded in both apps; the
+connection name (renamed 2026-12-26 from `Pushover — Action Required`) only shows
+in their settings.
 
 `arr-malware-watchdog.sh` also pushes its own findings, batched into one message
 per run. That overlaps slightly with the Sonarr connection for blocked imports,
