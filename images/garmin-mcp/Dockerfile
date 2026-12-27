@@ -3,7 +3,7 @@
 #
 # .github/workflows/build-images.yml builds, tests and pushes this on every change
 # to main, then bumps the tag in apps/garmin-mcp/values.yaml.
-FROM python:3.15-slim@sha256:f786b2e19cf9bb54e96bfcd4c1b40c4c56336c22e60607ffd4b080ae5b5dee83
+FROM python:3.15-slim@sha256:0f67aa500f18586fe4e9bb124c4431661e28e5254fddab76027fc8b8fc751b8a
 
 RUN apt-get update && apt-get install -y --no-install-recommends git \
     && pip install --no-cache-dir \
