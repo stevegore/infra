@@ -256,6 +256,17 @@ def check_login(container, *bad):
     need(not hit, f"logs say {hit!r}: needs a new login or a newer client")
 
 
+def check_goldenboards():
+    # Up says nothing: it waits forever for a QR scan. The newest message wins,
+    # because the pairing prompt stays in the log after a successful scan.
+    name = "goldenboards-goldenboards-1"
+    running(name)
+    seen = re.findall(r"PAIRING|connected to WhatsApp|disconnected from WhatsApp|logged out by WhatsApp"
+                      r"|err-client-outdated", log_tail(name, 1000))
+    need(not seen or seen[-1] == "connected to WhatsApp",
+         f"last WhatsApp state is {(seen or [''])[-1]!r}: PAIRING means scan the QR code in its logs")
+
+
 def check_caretaker():
     # Healthy = its loop has run recently. It cannot report its own death.
     running("caretaker")
@@ -285,9 +296,7 @@ PICO = {
     "nuraspace": (["nuraspace2-nuraspace-1"], lambda: http(f"{L}:8111/livez")),
     "stravabot": (["stravabot-rs"], check_stravabot),
     "fb-proxy": (["fb-proxy"], check_fb_proxy),
-    "goldenboards": (["goldenboards-goldenboards-1"],
-                     lambda: check_login("goldenboards-goldenboards-1", "err-client-outdated",
-                                         "doesn't contain a device JID")),
+    "goldenboards": (["goldenboards-goldenboards-1"], check_goldenboards),
     "icloudpd": (["icloudpd"], lambda: check_login("icloudpd", "Authentication required")),
     "icloudpd-kellesi": (["icloudpd-kellesi"],
                          lambda: check_login("icloudpd-kellesi", "Authentication required")),
