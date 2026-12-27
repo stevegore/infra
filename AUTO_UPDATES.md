@@ -1,9 +1,12 @@
 # Automatic Updates
 
 Everything in the homelab that can update itself, does. This file is the map of
-what updates what, what is deliberately held back, and how to stop it.
+what updates what, how each upgrade is checked, and how to stop it.
 
-Set up 2026-07-31.
+Set up 2026-07-31. **Policy since 2026-12-27: nothing waits for Steve.** Every
+update merges and deploys on its own, [`scripts/smoke.py`](scripts/smoke.py)
+checks the service afterwards, and a failure pages. Failures are **fixed
+forward** (newer version or config change through git), never rolled back.
 
 ---
 
@@ -15,11 +18,10 @@ Set up 2026-07-31.
 | pico Docker stacks | **Renovate** + git-backed Portainer stacks | nightly, then Portainer polls every 5 min | PR → automerge → Portainer redeploy |
 | Portainer control plane | **Renovate** + `portainer-auto-update` timer on pico | nightly scan, 3-day soak, deploy 06:30 | PR → automerge → cold backup → Compose redeploy |
 | Home Assistant HACS integrations/cards/themes | HA automation `Auto-update: HA core, Apps and HACS` | nightly 04:00 | `update.install` |
-| Home Assistant Core, Matter and MariaDB containers | **Renovate**, manual review after a verified backup | nightly scan | PR → review → pico Compose deployment |
+| Home Assistant Core, Matter and MariaDB containers | **Renovate** + `scripts/ha-auto-update.sh` on pico | nightly scan, deploy 06:45 | PR → automerge → pull → verified backup → Compose deploy → smoke check |
 | pico OS packages (incl. Docker CE, Tailscale, cloudflared, Vault CLI) | `unattended-upgrades` | daily 05:30–06:00, reboot 05:00 | apt |
 
-Everything routes through this repo except the HACS automation and apt. Stateful
-and platform-coordinated upgrades deliberately require a human approval.
+Everything routes through this repo except the HACS automation and apt.
 
 ---
 
@@ -42,19 +44,38 @@ upstream release via built-in and custom managers:
 
 Routine updates self-merge only after `.github/workflows/validate.yml` proves
 that Renovate config, Helm dependencies/rendering, Compose definitions, and
-Terraform configuration are valid. Uptime Kuma is the post-deploy smoke test.
+Terraform configuration are valid.
 
 ### What does NOT self-merge
 
-| Held back | Why |
-| --- | --- |
-| Postgres, MySQL, MariaDB, Redis, CloudNativePG | A bad major here is a restore, not a rollback. Opens a PR labelled `database` / `manual-review` and waits. |
-| Home Assistant Core and Matter Server | Container-mode migrations need a verified snapshot and compatibility review. |
-| Portainer majors | They change the API and stack model. Patch/minor updates automerge after a 3-day soak and deploy through the backup-first reconciler (see *Portainer itself*). |
-| Huginn MySQL beyond 5.7 | Its existing data directory is 5.7 format and cannot jump directly to a current MySQL release. Renovate is constrained to 5.7 and CI enforces the boundary until a staged logical migration is performed. |
-| ArgoCD (all updates); Vault, VSO, Cilium, Tailscale Operator and Authentik majors | These coordinate or secure the platform and need release-note/order review. |
-| `apps/caddy/Dockerfile` | Caddy is a custom `xcaddy` build. Merging the base-image bump is not enough — the image must be rebuilt and pushed, then `image.tag` bumped in `values.yaml`. The PR body carries the buildx command. |
-| `images/garmin-mcp/Dockerfile` | The custom image must be rebuilt and its deployment tag bumped. |
+Three things, because merging them deploys nothing:
+
+| Held | Why | What would remove the hold |
+| --- | --- | --- |
+| ArgoCD | Applied by `bootstrap/argocd-init.sh`, which needs `kubectl` (home IP only) | ArgoCD managing its own install manifest |
+| `apps/caddy/Dockerfile` | Custom `xcaddy` image: rebuild, push, then bump `image.tag` | A CI build job with OCIR push credentials |
+| `images/garmin-mcp/Dockerfile` | Same | Same |
+
+### Version limits
+
+`allowedVersions` where a tag bump cannot work because the new version refuses
+the existing data or database. Renovate offers nothing past the limit.
+
+| Limit | Why | To lift it |
+| --- | --- | --- |
+| Immich Postgres stays on 16 | Plain container on a raw data directory; 17+ will not start on it | Dump and reload into a new directory |
+| Home Assistant `<2027.3` | 2027.3 drops non-LTS MariaDB and the recorder is on 13.x | Move the database to a version HA lists as supported |
+| Huginn MySQL stays on 5.7 | 5.7 data directory (stack retired) | n/a |
+| Helm in CI `<4` | Must match the Helm that ArgoCD renders with | Move with ArgoCD 3.6 |
+
+pg-shared has no limit: CloudNativePG runs `pg_upgrade` in place, and
+`apps/databases/templates/_helpers.tpl` gives each new major its own backup path
+and an immediate base backup.
+
+### Soaks and windows
+
+These are timers, not approvals: Portainer 3 days, deCONZ 7 days, and
+nuraspace merges only outside its booking windows.
 
 ### What is ignored entirely
 
@@ -245,8 +266,8 @@ safely replace its own container through its own git polling. Its source is
 but the systemd units weren't installed until 2026-10-23; if Portainer lags the
 pin, check the timer exists first):
 
-1. Renovate opens the bump; patch/minor automerge after CI and a **3-day
-   `minimumReleaseAge` soak** (majors stay `manual-review`).
+1. Renovate opens the bump; it automerges, majors included, after CI and a
+   **3-day `minimumReleaseAge` soak**.
 2. [`scripts/portainer-auto-update.sh`](scripts/portainer-auto-update.sh) runs
    daily at 06:30 as `steve` from `portainer-auto-update.timer`. It syncs a
    dedicated clone (`~/.local/state/portainer-auto-update/infra`, never the
@@ -315,14 +336,22 @@ Without a Supervisor these entities no longer exist, so nothing installs them:
 
 Core, Matter Server and MariaDB are now defined in
 `pico/homeassistant/compose.yaml`, with the deployed copy at
-`/opt/ha-container/compose.yaml`. Renovate sees all three. Core and Matter wait
-for `home-assistant` / `manual-review`; MariaDB inherits the database holdback.
+`/opt/ha-container/compose.yaml`. It is not a Portainer stack, so
+[`scripts/ha-auto-update.sh`](scripts/ha-auto-update.sh) deploys it, daily at
+06:45 from steve's crontab on pico. When git differs from the host it:
 
-Before approval, run `scripts/backup-ha-container.sh`. It takes a logical,
-single-transaction MariaDB dump plus config/Matter state, verifies both inner
-archives and checksums, then stages the result under the existing Duplicati Home
-Assistant source. pico runs it at 00:30, before Duplicati at 01:00. The first
-snapshot was also restored into an isolated temporary MariaDB container.
+1. refuses to go backwards (HA and MariaDB cannot read newer data);
+2. pulls every image before touching anything;
+3. records which integrations are loaded, then runs
+   `scripts/backup-ha-container.sh` (MariaDB dump, config, Matter; verified);
+4. stops HA first if MariaDB is changing, then runs `docker compose up -d`;
+5. smoke-checks for up to 15 minutes, including that every integration loaded
+   before is loaded again.
+
+Any failure pages through Pushover and leaves the new version in place. Log:
+`~/.local/state/ha-auto-update.log`. Before this existed, merging a PR deployed
+nothing: HA sat on 2026.10.4 until 2026-12-27, which also blocked HACS updates
+that needed a newer HA.
 
 ### The backup bit
 
@@ -427,6 +456,43 @@ Rebuilt 2026-11-06 on Raspberry Pi OS Lite 64-bit; see
 
 ---
 
+## 6. Smoke checks
+
+[`scripts/smoke.py`](scripts/smoke.py): read-only, no dependencies, retries
+until `--wait` runs out so slow starts and migrations are not failures.
+
+| Where | Runs | Checks | Alert |
+| --- | --- | --- | --- |
+| pico | cron every 5 min: `smoke.py pico --changed` | Services whose container was replaced, plus any still failing | Pushover, once on failure and once on recovery |
+| Home Assistant | `ha-auto-update.sh`, after each deploy | HA, MariaDB, Matter, compared with before the upgrade | Pushover |
+| OKE | `argocd-sync.yml`, after each sync | ArgoCD Synced + Healthy for the changed apps, plus a public request where there is one. A shared layer (Caddy, Cilium, Vault, databases…) checks every app | Failed workflow run |
+| OKE apps behind Authentik | Uptime Kuma `(in-cluster)` monitors, every 60 s | The backend itself; from outside only the login redirect is visible | Pushover |
+
+"Container is Up" does not count as a pass. Examples: Immich counts assets and
+pings its ML service, Transmission proves its traffic does not leave from the
+home IP, HA proves the recorder wrote in the last 10 minutes, and the versions
+of HA, Plex, MariaDB and Portainer must match the image tag.
+
+```bash
+ssh pico '~/.local/bin/smoke.py pico'                 # everything, a few seconds
+ssh pico '~/.local/bin/smoke.py pico --only plex'     # one service
+gh workflow run argocd-sync.yml -f app=all            # every OKE app (also syncs)
+```
+
+Adding a pico service means adding it to `PICO` in the script. For an OKE app,
+ArgoCD health is automatic; add a probe to `OKE` if it has a public endpoint, or
+an in-cluster monitor in `scripts/setup_uptime_kuma.py` if it does not.
+
+Installed on pico as `~/.local/bin/smoke.py`; the daily HA job refreshes that
+copy from `main`. Crontab:
+
+```
+*/5 * * * * flock -n /tmp/smoke.lock ~/.local/bin/smoke.py pico --changed --wait 240 --settle 15 >> ~/.local/state/smoke.log 2>&1
+45 6 * * * ~/.local/bin/ha-auto-update.sh >> ~/.local/state/ha-auto-update.log 2>&1
+```
+
+---
+
 ## Not covered
 
 - **OKE Kubernetes version and node replacement** — owned by the `homelab-tf`
@@ -454,6 +520,7 @@ Rebuilt 2026-11-06 on Raspberry Pi OS Lite 64-bit; see
 | Automerge only (still get PRs) | Set `"automerge": false` at the top of `renovate.json` |
 | pico stack redeploys | Portainer → Stacks → *stack* → turn off GitOps updates |
 | Portainer control-plane upgrades | `sudo systemctl disable --now portainer-auto-update.timer` |
-| HA updates | Turn off `automation.auto_update_ha_core_apps_and_hacs` |
+| HACS updates | Turn off `automation.auto_update_ha_core_apps_and_hacs` |
+| HA Core, Matter and MariaDB deploys | Remove the `ha-auto-update.sh` line from steve's crontab on pico |
 | apt updates | `sudo rm /etc/apt/apt.conf.d/52homelab-auto-upgrades` |
 | Just the auto-reboot | Set `Unattended-Upgrade::Automatic-Reboot "false";` in that drop-in |

@@ -16,11 +16,12 @@
 # Cluster (cluster: pg-shared), not by sharing the bootstrap `app` database.
 postgres:
   instances: 1
-  # Pin PG 16 — matches the version Authentik ships/tests against.
   # Exact minor, not the floating `16` tag: CNPG's `imageName` is invisible to
   # Renovate's helm-values manager, and the node's cached `16` kept the cluster
   # on 16.14 while upstream moved on. The custom regex manager in renovate.json
-  # now tracks this line (database rule → manual review).
+  # now tracks this line, and majors self-merge: CNPG runs pg_upgrade in place
+  # and templates/_helpers.tpl gives the new major its own backup path. Both
+  # images must be the same Debian release (16.15 and 18.6 are both bullseye).
   # Plain `16.x` tags are the legacy *bullseye* "system" images — the same glibc
   # the data directory was initialised with. Moving to a `-standard-bookworm`/
   # `-trixie` tag changes glibc collations and needs a REINDEX of text indexes.

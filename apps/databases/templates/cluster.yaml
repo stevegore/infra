@@ -51,6 +51,7 @@ spec:
     - name: {{ .Values.recovery.sourceName }}
       barmanObjectStore:
         destinationPath: s3://{{ .Values.backup.bucket }}/{{ .Values.backup.destinationPrefix }}
+        serverName: pg-shared{{ include "databases.pgSuffix" . }}
         endpointURL: {{ .Values.backup.endpointURL | quote }}
         s3Credentials:
           accessKeyId:
@@ -84,6 +85,7 @@ spec:
     retentionPolicy: {{ .Values.backup.retentionPolicy | quote }}
     barmanObjectStore:
       destinationPath: s3://{{ .Values.backup.bucket }}/{{ .Values.backup.destinationPrefix }}
+      serverName: pg-shared{{ include "databases.pgSuffix" . }}
       endpointURL: {{ .Values.backup.endpointURL | quote }}
       s3Credentials:
         accessKeyId:

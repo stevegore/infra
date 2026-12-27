@@ -13,7 +13,6 @@ set -euo pipefail
 HA_ROOT=/opt/ha-container
 LOCAL_BACKUP_DIR="$HA_ROOT/backups"
 DUPLICATI_SOURCE_DIR=/usr/share/hassio/backup/ha-container
-HELPER_IMAGE=ghcr.io/home-assistant/home-assistant:2026.7.4
 KEEP_LOCAL_DAYS=3
 KEEP_DUPLICATI_DAYS=14
 
@@ -40,6 +39,10 @@ for container in homeassistant-app homeassistant-db homeassistant-matter; do
         exit 1
     }
 done
+
+# Only needed for tar as root. Use the image HA already runs: a pinned old tag
+# was pulled again (2 GB) after every weekly docker-prune.
+HELPER_IMAGE=$(docker inspect -f '{{.Config.Image}}' homeassistant-app)
 
 umask 077
 mkdir -p "$LOCAL_BACKUP_DIR"

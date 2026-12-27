@@ -152,3 +152,15 @@ jobs:
             echo "::endgroup::"
           done
           exit $rc
+
+      # Healthy only means the pods started. Ask the services to do something,
+      # with the public URL's whole path (DNS, Caddy, Authentik) included. A
+      # shared layer (caddy, cilium, vault, databases...) checks every app.
+      # Nothing is rolled back: a red run here means fix forward.
+      - name: Smoke check
+        if: always() && steps.targets.outputs.apps != ''
+        env:
+          TARGET_APPS: ${{ steps.targets.outputs.apps }}
+        run: |
+          [ -n "${TARGET_APPS// }" ] || exit 0
+          python3 scripts/smoke.py oke --only $TARGET_APPS --wait 300 --settle 20

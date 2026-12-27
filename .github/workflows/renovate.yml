@@ -6,8 +6,8 @@ name: Renovate
 #   pico/*/compose.yaml   Portainer stack images        (docker-compose)
 #   .github/workflows/*   action versions               (github-actions)
 #
-# Policy lives in renovate.json, not here: routine upgrades self-merge after
-# validation; stateful and coordinated upgrades wait for manual review.
+# Policy lives in renovate.json, not here: upgrades self-merge after validation,
+# scripts/smoke.py checks them once deployed, and failures are fixed forward.
 #
 # Once a PR merges to main the existing pipelines take over with no extra glue:
 #   apps/**  -> argocd-sync.yml fires an immediate ArgoCD sync
@@ -176,7 +176,7 @@ jobs:
           # makes a manual run act immediately instead of deferring to the
           # overnight window — for catching up, or testing a config change
           # without waiting until 1am. It does NOT override automerge, so the
-          # database and caddy-Dockerfile hold-backs still apply.
+          # ArgoCD and custom-image hold-backs still apply.
           RENOVATE_FORCE: ${{ inputs.ignoreSchedule && '{"schedule":null,"automergeSchedule":null}' || '' }}
           # RENOVATE_HOST_RULES comes from $GITHUB_ENV (host rules step above);
           # setting it here would override that.
