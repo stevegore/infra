@@ -49,6 +49,9 @@ GitHub-authorized SSH key, so do not change `origin` back to a
   - Hostname in admin: `pico`
   - `--accept-routes` enabled (receives `10.0.1.0/24` OCI subnet route from `oke-connector` for MySQL HeatWave access)
   - Subnet routes: `192.168.4.0/24` can be advertised if OKE ever needs to reach home LAN devices (not currently required)
+  - **Exit node:** set up by [`scripts/setup-pico-network.sh`](scripts/setup-pico-network.sh) (forwarding, IPv6
+    FORWARD firewall, `--advertise-exit-node`). Approve it once per device in the admin console:
+    Machines → pico → Edit route settings → Use as exit node.
   - **Node key expiry: disabled** (since 2026-11-20; admin console → Machines → pico). If
     pico is ever re-registered as a new device, disable it again on the new one.
     On 2026-11-20 at 12:40 the key expired: tailscaled logged `netmap expiry timer triggered`
@@ -63,10 +66,10 @@ GitHub-authorized SSH key, so do not change `origin` back to a
 
     Fix (sudo needs a password, so run it interactively), then open the printed login URL:
     ```bash
-    ssh -t pico.local sudo tailscale up --accept-routes
+    ssh -t pico.local sudo tailscale up --accept-routes --advertise-exit-node
     ```
-    Re-auth keeps the same device, so no route re-approval is needed. `AdvertiseRoutes: null`
-    in `tailscale debug prefs` is expected — pico advertises nothing.
+    Re-auth keeps the same device, so no route re-approval is needed. `AdvertiseRoutes` in
+    `tailscale debug prefs` should hold only the exit node routes, `0.0.0.0/0` and `::/0`.
   - **Known fault: MagicDNS dies host-wide, intermittently.** NetworkManager is set
     `dns=default` + `rc-manager=file`, and `/etc/resolv.conf` is a symlink into
     systemd-resolved's runtime dir — so NM follows the symlink and overwrites
