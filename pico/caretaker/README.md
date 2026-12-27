@@ -11,7 +11,7 @@ nothing waits for Steve, failures are fixed forward.
 | Every 5 min | Runs `scripts/smoke.py pico` and `oke` from `main`. No Claude usage |
 | Docker reports a crash, OOM or failed healthcheck | Runs the checks early |
 | A service fails two rounds in a row | Starts Claude Code with the failing checks |
-| 07:30 daily | Starts Claude Code for a sweep: disk, restart loops, certificates, backups, stuck PRs |
+| 07:30 daily | Starts Claude Code for a sweep: disk, restart loops, certificates, backups, stuck PRs, GitHub security alerts on all of Steve's own repos |
 | A run ends | Pushover message; an uneventful sweep sends nothing |
 
 A failure is investigated once, then left until it recovers. Limits: 6 incident
@@ -45,7 +45,7 @@ Files in `~/.config/caretaker` on pico, mode 0600, read at each use:
 | File | What | Rotate |
 | --- | --- | --- |
 | `claude.token` | From `claude setup-token` | Yearly |
-| `github.token` | Fine-grained PAT for `stevegore/infra` and the app repos it may fix: Contents, Pull requests, Workflows read+write; Actions read | On expiry |
+| `github.token` | Fine-grained PAT for all of Steve's repos: Contents, Pull requests, Workflows read+write; Actions, Dependabot alerts, Code scanning alerts, Secret scanning alerts read | On expiry |
 | `kubeconfig` | ServiceAccount `caretaker/caretaker` | Delete Secret `caretaker-token` in ns `caretaker`, rebuild the file |
 | `pushover.token`, `pushover.user` | Copies of Vault `kv/homelab/pushover` | With Vault |
 
