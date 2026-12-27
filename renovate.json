@@ -7,7 +7,7 @@
   ],
   "timezone": "Australia/Sydney",
   "description": [
-    "Homelab policy (2026-12-27): nothing waits for a human. Every update self-merges after CI, scripts/smoke.py checks the service after it deploys, and a failure is fixed forward, never rolled back. Two kinds of rule remain: allowedVersions where a tag bump cannot work at all (the new binary refuses the old data), and automerge:false on the three things where merging deploys nothing (ArgoCD, and the custom caddy and garmin-mcp images).",
+    "Homelab policy (2026-12-27): nothing waits for a human. Every update self-merges after CI, scripts/smoke.py checks the service after it deploys, and a failure is fixed forward, never rolled back. Two kinds of rule remain: allowedVersions where a tag bump cannot work at all (the new binary refuses the old data), and automerge:false on ArgoCD, where merging deploys nothing. The custom caddy and garmin-mcp images are rebuilt and deployed by .github/workflows/build-images.yml.",
     "No managerFilePatterns overrides here on purpose: Renovate MERGES those with its defaults rather than replacing them, so narrowing to apps/ and pico/ would have added nothing while implying a restriction that does not exist. The defaults already cover apps/*/Chart.yaml, apps/*/values.yaml, pico/*/compose.yaml, cilium/Chart.yaml, terraform/*.tf and .github/workflows/*.",
     "Renovate branches are validated by the infrastructure CI workflow before automerge. Helm archives are never committed: CI and ArgoCD rebuild the exact dependencies in Chart.lock, preventing a stale charts/*.tgz from shadowing a version bump.",
     "rebaseWhen is 'conflicted', not 'behind-base-branch'. With behind-base-branch, every merge left the remaining branches behind main, so Renovate had to rebase them before merging. These PRs touch disjoint files (one values.yaml or compose.yaml each), so they do not actually conflict, and the main ruleset does not require an up-to-date branch. 'conflicted' rebases only on a real conflict.",
@@ -239,29 +239,6 @@
       "groupName": "github actions",
       "schedule": [
         "before 6am on monday"
-      ]
-    },
-    {
-      "description": "7. The caddy Dockerfile builds a custom binary. A base-image bump needs a manual buildx push + tag bump in values.yaml (see apps/caddy/Dockerfile), so it cannot self-merge.",
-      "matchFileNames": [
-        "apps/caddy/Dockerfile"
-      ],
-      "automerge": false,
-      "addLabels": [
-        "needs-rebuild"
-      ],
-      "prBodyNotes": [
-        ":warning: Merging this is **not** enough. Rebuild and push the image, then bump `image.tag` in `apps/caddy/values.yaml`:\n```\ndocker buildx build --platform linux/arm64 \\\n  -t syd.ocir.io/sdajdczqv0qo/caddy:<new-tag> --push apps/caddy/\n```"
-      ]
-    },
-    {
-      "description": "8. The Garmin MCP Dockerfile is a self-built image. Its base-image updates need a manual image rebuild and deployment tag bump.",
-      "matchFileNames": [
-        "images/garmin-mcp/Dockerfile"
-      ],
-      "automerge": false,
-      "addLabels": [
-        "needs-rebuild"
       ]
     },
     {

@@ -1,0 +1,122 @@
+name: Build custom images
+
+# Builds the two images this repo owns, pushes them to OCIR and bumps the tag in
+# the app's values.yaml, which argocd-sync.yml then deploys and smoke-checks.
+# So a Renovate base-image bump reaches the cluster with nobody involved.
+#
+# A failed build or test pushes nothing and leaves the running tag alone.
+#
+# Secrets: OCIR_USERNAME / OCIR_TOKEN (origin Vault kv/oci/ocir; update both on
+# rotation). They are only given to the push step. Never add a pull_request
+# trigger: this repo is public.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'apps/caddy/Dockerfile'
+      - 'images/garmin-mcp/**'
+  workflow_dispatch:
+    inputs:
+      app:
+        description: 'Image to rebuild'
+        type: choice
+        options: [caddy, garmin-mcp]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-images
+  cancel-in-progress: false
+
+jobs:
+  build:
+    # OKE workers are arm64; build natively rather than under emulation.
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+          # A PAT, not GITHUB_TOKEN: its pushes do not trigger argocd-sync.yml.
+          token: ${{ secrets.RENOVATE_TOKEN }}
+
+      - name: Build and test
+        id: build
+        env:
+          INPUT_APP: ${{ inputs.app }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+          if [ -n "$INPUT_APP" ]; then
+            apps="$INPUT_APP"
+          else
+            git cat-file -e "$BEFORE^{commit}" 2>/dev/null || BEFORE="$GITHUB_SHA~1"
+            changed=$(git diff --name-only "$BEFORE" "$GITHUB_SHA")
+            apps=
+            if grep -q '^apps/caddy/Dockerfile$' <<<"$changed"; then apps="$apps caddy"; fi
+            if grep -q '^images/garmin-mcp/' <<<"$changed"; then apps="$apps garmin-mcp"; fi
+          fi
+          echo "building:$apps"
+
+          for app in $apps; do
+            echo "::group::$app"
+            case "$app" in
+              caddy)
+                dir=apps/caddy
+                ver=$(grep -oP '^FROM caddy:\K[\d.]+(?=-alpine)' $dir/Dockerfile) ;;
+              garmin-mcp)
+                dir=images/garmin-mcp
+                ver=$(date -u +%Y%m%d) ;;
+            esac
+            repo=$(yq '.image.repository' "apps/$app/values.yaml")
+            image="$repo:$ver-${GITHUB_SHA::7}-$GITHUB_RUN_NUMBER"
+            docker build --pull -t "$image" "$dir"
+
+            case "$app" in
+              caddy)
+                docker run --rm "$image" caddy version | grep -F "v$ver"
+                mods=$(docker run --rm "$image" caddy list-modules)
+                # Without these it cannot read its certificates or renew them.
+                grep -x 'caddy.storage.s3' <<<"$mods"
+                grep -x 'dns.providers.cloudflare' <<<"$mods" ;;
+              garmin-mcp)
+                docker run --rm "$image" python -c 'import garmin_mcp, garminconnect, mcp'
+                docker run --rm "$image" mcp-proxy --help >/dev/null
+                docker run --rm "$image" python -m py_compile /app/garmin_mcp_launcher.py ;;
+            esac
+            echo "$app $image" >> built.txt
+            echo "::endgroup::"
+          done
+
+      - name: Push
+        env:
+          OCIR_USERNAME: ${{ secrets.OCIR_USERNAME }}
+          OCIR_TOKEN: ${{ secrets.OCIR_TOKEN }}
+        run: |
+          set -euo pipefail
+          printf '%s' "$OCIR_TOKEN" | docker login syd.ocir.io -u "$OCIR_USERNAME" --password-stdin
+          trap 'docker logout syd.ocir.io' EXIT
+          while read -r _ image; do docker push "$image"; done < built.txt
+
+      - name: Deploy the new tag
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          files=
+          while read -r app image; do
+            f="apps/$app/values.yaml"
+            # sed, not yq: yq would reformat the comments.
+            sed -i "/^image:/,/^[^ #]/ s|^  tag: .*|  tag: \"${image##*:}\"|" "$f"
+            [ "$(yq '.image.tag' "$f")" = "${image##*:}" ]
+            files="$files $f"
+          done < built.txt
+          git add $files
+          git commit -m "chore(deps): Deploy rebuilt image: $(cut -d' ' -f2 built.txt | sed 's|.*/||' | paste -sd' ')"
+          for _ in 1 2 3; do
+            git push origin HEAD:main && exit 0
+            git pull --rebase origin main
+          done
+          exit 1

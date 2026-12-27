@@ -7,7 +7,7 @@ replicaCount: 2
 
 image:
   # Built from apps/caddy/Dockerfile, pushed to OCI Container Registry (Always Free, 5 GB).
-  # Bump the tag suffix when xcaddy plugins or upstream Caddy change.
+  # The tag is written by .github/workflows/build-images.yml.
   repository: syd.ocir.io/sdajdczqv0qo/caddy
   tag: "2.11.7-stevegore.1"
   pullPolicy: IfNotPresent
