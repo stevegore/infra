@@ -1,6 +1,6 @@
 name: Build caretaker image
 
-# Publishes ghcr.io/stevegore/caretaker (private). Renovate then opens a digest
+# Publishes ghcr.io/stevegore/caretaker (public, like this repo). Renovate then opens a digest
 # PR against pico/caretaker/compose.yaml, which is what deploys it.
 # The pull_request run only tests: it never logs in or pushes.
 

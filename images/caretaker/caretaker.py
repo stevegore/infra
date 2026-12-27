@@ -183,7 +183,8 @@ def claude_env():
         "PATH": os.environ["PATH"], "HOME": "/home/caretaker", "TZ": os.environ.get("TZ", "Australia/Sydney"),
         "LANG": "C.UTF-8", "DISABLE_AUTOUPDATER": "1", "KUBECONFIG": str(kube),
         "CLAUDE_CODE_OAUTH_TOKEN": cred("claude.token"),
-        "CLAUDE_CODE_SUBPROCESS_ENV_SCRUB": "1",   # keeps that token out of Bash
+        # No CLAUDE_CODE_SUBPROCESS_ENV_SCRUB: it needs bubblewrap and so a looser
+        # container, and the Docker socket can read the token either way.
         "GH_TOKEN": cred("github.token"),
         "HA_TOKEN": tok("home-assistant.token"), "PORTAINER_TOKEN": tok("portainer.token"),
         "GIT_AUTHOR_NAME": "caretaker", "GIT_COMMITTER_NAME": "caretaker",
