@@ -176,7 +176,7 @@ jobs:
           # makes a manual run act immediately instead of deferring to the
           # overnight window — for catching up, or testing a config change
           # without waiting until 1am. It does NOT override automerge, so the
-          # ArgoCD and custom-image hold-backs still apply.
+          # ArgoCD hold-back still applies.
           RENOVATE_FORCE: ${{ inputs.ignoreSchedule && '{"schedule":null,"automergeSchedule":null}' || '' }}
           # RENOVATE_HOST_RULES comes from $GITHUB_ENV (host rules step above);
           # setting it here would override that.

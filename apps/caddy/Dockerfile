@@ -5,16 +5,13 @@
 # (caddy-security removed 2026-06-02 — auth moved to Authentik forward_auth,
 #  which uses Caddy's built-in forward_auth directive, no plugin needed.)
 #
-# Build + push (multi-arch; OKE workers are arm64), then bump the tag in
-# values.yaml to match AFTER the push succeeds:
-#   docker buildx build --platform linux/arm64 \
-#     -t syd.ocir.io/sdajdczqv0qo/caddy:2.11.7-stevegore.1 \
-#     --push apps/caddy/
+# .github/workflows/build-images.yml builds, tests and pushes this on every change
+# to main, then bumps the tag in values.yaml. Nothing to do by hand.
 #
 # Base images are pinned to the exact Caddy patch, not the floating `2.11-*`
 # tags: Renovate cannot compare a floating tag, so 2.11.4–2.11.7 shipped with no
-# PR and the deployed image sat on 2.11.3. A Renovate PR on this file is now the
-# signal to rebuild (keep the tag suffix in values.yaml in step).
+# PR and the deployed image sat on 2.11.3. A Renovate PR on this file now
+# triggers the rebuild.
 
 FROM caddy:2.11.7-builder@sha256:bf6a7d38add2508b7d2e3e3f40cf2af399214f143c0fa3daa51f254e01f8d293 AS builder
 

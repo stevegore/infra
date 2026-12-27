@@ -48,13 +48,17 @@ Terraform configuration are valid.
 
 ### What does NOT self-merge
 
-Three things, because merging them deploys nothing:
+One thing, because merging it deploys nothing:
 
 | Held | Why | What would remove the hold |
 | --- | --- | --- |
 | ArgoCD | Applied by `bootstrap/argocd-init.sh`, which needs `kubectl` (home IP only) | ArgoCD managing its own install manifest |
-| `apps/caddy/Dockerfile` | Custom `xcaddy` image: rebuild, push, then bump `image.tag` | A CI build job with OCIR push credentials |
-| `images/garmin-mcp/Dockerfile` | Same | Same |
+
+The custom `caddy` and `garmin-mcp` images are not held:
+[`build-images.yml`](.github/workflows/build-images.yml) rebuilds them when their
+Dockerfile changes on `main`, tests the image, pushes it to OCIR and commits the
+new tag, which ArgoCD then deploys. Its `OCIR_USERNAME` / `OCIR_TOKEN` repo
+secrets are copies of Vault `kv/oci/ocir`; rotating that means updating both.
 
 ### Version limits
 
