@@ -147,8 +147,10 @@ def check_homeassistant():
            if e["state"] in ("setup_error", "migration_error", "failed_unload")]
     need(not bad, "integrations failed: " + "; ".join(bad))
     if HA_BASELINE:
-        lost = set(json.loads(pathlib.Path(HA_BASELINE).read_text()).items()) - set(ha_loaded().items())
-        need(not lost, "loaded before the upgrade, not now: " + "; ".join(sorted(n for _, n in lost)))
+        # By entry id: labels change (2026.12 renamed hacs to marketplace).
+        now = ha_loaded()
+        lost = sorted(n for i, n in json.loads(pathlib.Path(HA_BASELINE).read_text()).items() if i not in now)
+        need(not lost, "loaded before the upgrade, not now: " + "; ".join(lost))
     # The recorder can die on a bad migration while the UI looks fine.
     age = dexec("homeassistant-db",
                 'mariadb -N -uroot -p"$MARIADB_ROOT_PASSWORD" homeassistant -e '
@@ -357,7 +359,7 @@ def run_one(fn, wait, settle):
 
 def run(checks, wait, settle):
     failed = {}
-    with cf.ThreadPoolExecutor(max_workers=8) as ex:
+    with cf.ThreadPoolExecutor(max_workers=16) as ex:
         futs = {ex.submit(run_one, fn, wait, settle): name for name, fn in checks.items()}
         for fut in cf.as_completed(futs):
             name, err = futs[fut], fut.result()
