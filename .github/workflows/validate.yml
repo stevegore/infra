@@ -16,17 +16,15 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: azure/setup-helm@2f5e7bc67f1f9972ab16657bb795f36d8f04de0e # v5
         with:
-          # ArgoCD currently renders with Helm 3. Helm 4 dependency build has
-          # an Authentik repository regression, so validate the same contract.
+          # Keep on the Helm minor ArgoCD bundles: it renders what gets deployed.
+          # ArgoCD 3.5.x bundles 4.2.1 and 3.6.7 bundles 4.3.3. To check the
+          # live one:
+          #   kubectl -n argocd exec deploy/argocd-repo-server -- helm version
           #
-          # Renovate reads this input as the `helm` dep (packageName helm/helm)
-          # under the github-actions manager, and on 2026-08-03 it automerged
-          # v3.21.3 -> v4.2.3 in PR #52 (commit b7bb4ca) — straight past the
-          # comment above. CI then validated Helm 4 while ArgoCD rendered
-          # Helm 3 for a week. Rule 9 in renovate.json now caps this <4.0.0;
-          # lift that cap deliberately, together with this line, once ArgoCD
-          # itself moves to Helm 4.
-          version: v3.22.2
+          # Renovate bumps this input (dep helm/helm, github-actions manager)
+          # and automerges it. Rule 9 in renovate.json caps the minor; raise
+          # the cap when an ArgoCD upgrade brings a newer Helm.
+          version: v4.3.3
       - name: Validate version-controlled deployment artifacts
         run: scripts/validate-version-upgrades.sh
 
