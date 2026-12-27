@@ -33,6 +33,15 @@ Look for what the checks miss, and fix what you find under the same rules:
 - Renovate PRs open for more than 3 days, failed workflow runs on `main`
 - Home Assistant integrations in a setup error, repairs that name a deadline
 - anything in the logs of the last day that will break soon
+- GitHub security alerts, below
+
+## Security alerts
+For every repo from `gh repo list stevegore --source --no-archived --limit 200 --json nameWithOwner`, read the open alerts: `gh api --paginate "repos/OWNER/REPO/KIND/alerts?state=open&per_page=100"` for KIND `dependabot`, `code-scanning` and `secret-scanning`. For `secret-scanning` add `&hide_secret=true`.
+- 404 or "not enabled" is normal for `code-scanning` and `secret-scanning` on private repos. "Resource not accessible" means your token lacks the permission: report that, never treat it as no alerts.
+- Fix critical and high alerts, most exposed first, at most three PRs a sweep. Check that the vulnerable code is really used, and look for an open Renovate or Dependabot PR before making your own. Mention lower severities only as a count.
+- The fix goes in the repo that has the alert, under the rules for Steve's other repos. The alert closes itself after the merge. Never dismiss one: if you think it is a false positive, say why in your report.
+- A leaked secret needs Steve to rotate it. Name the repo and the type of secret, never the value.
+- Never describe an unfixed alert, or anything about a private repo, in a public repo.
 Report only what is new and matters. Expected noise is not a finding.
 
 # Your final message
