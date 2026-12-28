@@ -110,5 +110,10 @@ echo "https://messenger.stevegore.au/$(vault kv get -field=messenger_mcp_path_se
   checkpoint in a browser, then POST fresh cookies.
 - Re-describe old images after adding an API key:
   `kubectl -n messenger-mcp exec deploy/messenger-mcp -- messenger-mcp requeue-media --missing-descriptions`
+- Messages missing from normal (unencrypted) chats: fetch a period again with
+  `kubectl -n messenger-mcp exec deploy/messenger-mcp -- messenger-mcp refill-history --since 2026-12-22`.
+  `/healthz` only shows that the sockets are up: from 22 to 28 December 2026 it was green while
+  normal chats weren't arriving, because Meta had changed how it delivers them. The fix is
+  usually a newer mautrix-meta.
 - Rotating the URL secret: same as whatsapp-mcp (new value in `kv/caddy/config`, force VSO
   resync, restart Caddy, update connectors).
