@@ -76,6 +76,14 @@ jobs:
               apps="$apps uptime-kuma"
             fi
 
+            # A removed app has nothing left to sync or check, and smoke.py
+            # fails on its name (#354).
+            kept=""
+            for app in $apps; do
+              if [ "$app" = cilium ] || [ -d "apps/$app" ]; then kept="$kept $app"; fi
+            done
+            apps="$kept"
+
             if git diff --name-only "$before" '${{ github.sha }}' | grep -q '^argocd/applicationset.yaml$'; then
               echo "::warning::argocd/applicationset.yaml changed — it is NOT managed by ArgoCD. Apply it manually: kubectl apply --server-side --force-conflicts -f argocd/applicationset.yaml"
             fi
