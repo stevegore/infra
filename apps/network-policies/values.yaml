@@ -59,9 +59,6 @@ policies:
       - { from: [caddy, uptime-kuma], ports: [8080] }
       - { kubelet: true, ports: [8080] }
     egress: { internet: true }
-  - namespace: schoolbytes-mcp
-    ingress: [{ from: [caddy, uptime-kuma], ports: [8080] }]
-    egress: { internet: true }
   - namespace: homepage
     ingress: [{ from: [caddy, uptime-kuma], ports: [3000] }]
     egress: { internet: true, apiserver: true }
@@ -168,7 +165,6 @@ podSecurity:
     - headlamp
     - homepage
     - messenger-mcp
-    - schoolbytes-mcp
     - strava-keeper
     - uptime-kuma
     - vault

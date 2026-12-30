@@ -92,6 +92,7 @@ retired_monitor_names = {
     "PhotoPrism",
     "PhotoPrism (local)",
     "StravaKeeper",
+    "School Bytes MCP (in-cluster)",
 }
 
 monitors = [
@@ -157,7 +158,6 @@ monitors = [
     # vision_ok=false after 5 failed Haiku calls in a row (credit ran out 2026-12-15
     # and ~1,400 images went undescribed with nothing but log lines).
     {"name": "WhatsApp MCP (in-cluster)","type": "keyword","kwargs": {"url": "http://whatsapp-mcp.whatsapp-mcp.svc.cluster.local:8080/healthz", "keyword": "whatsapp_connected=true logged_in=true vision_ok=true"}, "tags": ["internal"]},
-    {"name": "School Bytes MCP (in-cluster)","type": "keyword","kwargs": {"url": "http://schoolbytes-mcp.schoolbytes-mcp.svc.cluster.local:8080/healthz", "keyword": "connected=true"}, "tags": ["internal"]},
     # messenger-mcp: same idea. Facebook expires the cookie login without warning
     # (2026-12-10: "access token is no longer valid", archive silently stopped).
     {"name": "Messenger MCP (in-cluster)","type": "keyword","kwargs": {"url": "http://messenger-mcp.messenger-mcp.svc.cluster.local:8080/healthz", "keyword": "messenger_connected=true encrypted_connected=true logged_in=true vision_ok=true"}, "tags": ["internal"]},

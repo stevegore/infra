@@ -24,7 +24,7 @@ EOF
 
 # namespace == role == policy
 APPS=(adminer argocd authentik caddy databases email-mcp garmin-mcp gym-booker
-      homepage messenger-mcp schoolbytes-mcp strava-keeper tailscale-operator
+      homepage messenger-mcp strava-keeper tailscale-operator
       uptime-kuma vaultwarden whatsapp-mcp)
 
 role() {  # role <name> <namespace> <policy>
