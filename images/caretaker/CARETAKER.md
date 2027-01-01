@@ -29,7 +29,8 @@ Look for what the checks miss, and fix what you find under the same rules:
 - disk over 85% on `/` or `/media/m2`; what is growing (images and build cache may be pruned)
 - containers or pods restarting repeatedly, OOM kills, pods Pending or CrashLooping
 - certificates on public hosts expiring within 14 days
-- backups: newest file in `/opt/ha-container/backups` (through `docker exec`), CNPG `Backup` and `ScheduledBackup` status, Duplicati's last run in its logs
+- backups: newest file in `/opt/ha-container/backups` (through `docker exec`), CNPG `Backup` and `ScheduledBackup` status, Duplicati's last run in its logs, Portainer's own backup (next line)
+- Portainer backs itself up to S3 every night at 02:00, encrypted. `curl -s http://localhost:9000/api/backup/s3/status` must show `"Failed":false` and a `TimestampUTC` under 26 hours old. Duplicati skipping the locked `portainer.db` is therefore expected noise, not a backup gap.
 - Renovate PRs open for more than 3 days, failed workflow runs on `main`
 - Home Assistant integrations in a setup error, repairs that name a deadline
 - anything in the logs of the last day that will break soon
