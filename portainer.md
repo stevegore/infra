@@ -1919,6 +1919,20 @@ the top of this file before adding one back.
 `scripts/portainer-auto-update.sh` takes the cold `portainer_data` backup, deploys
 and verifies. See *Portainer itself* in [`AUTO_UPDATES.md`](AUTO_UPDATES.md).
 
+**Backup:** Portainer backs itself up to AWS S3 every night at 02:00 (Settings >
+General > Back up Portainer; set in the UI, not in git). The file is password
+protected, and a restore needs that password. It holds the Portainer database,
+so also the stack env vars that are not in git. It does not include containers
+or their volumes. To check the last run:
+
+```bash
+curl -s http://pico.local:9000/api/backup/s3/status   # want "Failed":false and a recent TimestampUTC
+```
+
+Duplicati also covers the `portainer_data` volume, but skips `portainer.db`
+because Portainer keeps it locked. That is expected: the S3 backup is the
+off-site copy.
+
 ---
 
 ### Home Assistant
@@ -2055,6 +2069,9 @@ The Immich folders were added 2026-12-27; until then its uploads and database
 dumps (`backups`, written 02:00, 3 kept) were in no backup. `thumbs` and
 `encoded-video` are left out because Immich can regenerate them. A folder that is
 not under one of these sources is not backed up.
+
+The Docker Volumes job always skips Portainer's locked `portainer.db`. Portainer
+backs that up itself, see [Portainer](#portainer).
 
 ---
 
